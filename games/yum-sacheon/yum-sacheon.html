@@ -92,6 +92,8 @@ a.hubLink{display:inline-flex;align-items:center;justify-content:center;min-heig
 .tab{flex:1;min-height:64px;border:3px solid #e3b980;border-radius:18px;background:#fff6e6;font-size:17px;font-weight:900;cursor:pointer}
 .tab.on{background:var(--yl);border-color:#b0501f}
 #btnGo{width:min(100%,460px)}
+.chh{grid-column:1/-1;min-height:52px;border:0;border-radius:14px;background:#ffe3b0;box-shadow:0 3px 0 #d9a66a;font-weight:900;font-size:15px;padding:0 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chh.on{background:var(--yl)}
 .diffs .tab{font-size:16px;white-space:nowrap;min-width:0}.diffs .tab.on{background:#bdf0cf;border-color:#2f9a5a}
 #diffInfo{font-size:13px;line-height:1.4;max-width:460px}
 #mapGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(100%,460px)}
@@ -335,25 +337,52 @@ const SHAPES = {
   holes: ['치즈 구멍', ['########', '########', '#..##..#', '#..##..#', '########', '########', '########', '########', '#..##..#', '#..##..#', '########', '########']],
   frame: ['액자', ['########', '########', '##....##', '##.##.##', '##.##.##', '##.##.##', '##.##.##', '##.##.##', '##....##', '########', '########']],
   stripes: ['줄무늬', new Array(12).fill('##.##.##')],
-  castle: ['과자 성', ['##.##.##', '##.##.##', '########', '########', '########', '###..###', '###..###', '###..###', '########', '########', '########', '########']]
+  castle: ['과자 성', ['##.##.##', '##.##.##', '########', '########', '########', '###..###', '###..###', '###..###', '########', '########', '########', '########']],
+  // 31단계부터의 새 모양 (가로 8칸, 줄마다 짝수 개)
+  house: ['집', ['...##...', '..####..', '.######.', '########', '########', '########', '###..###', '###..###', '###..###']],
+  tree: ['나무', ['...##...', '..####..', '.######.', '..####..', '.######.', '########', '.######.', '########', '...##...', '...##...', '...##...']],
+  star: ['별', ['...##...', '...##...', '########', '.######.', '..####..', '.######.', '.##..##.', '##....##']],
+  butterfly: ['나비', ['##....##', '###..###', '########', '########', '...##...', '########', '########', '###..###', '##....##']],
+  moon: ['초승달', ['..####..', '.####...', '####....', '####....', '####....', '####....', '####....', '####....', '.####...', '..####..']],
+  flower: ['꽃', ['..####..', '.######.', '###..###', '###..###', '.######.', '..####..', '...##...', '...##...', '.######.']],
+  arrow: ['화살표', ['...##...', '..####..', '.######.', '########', '..####..', '..####..', '..####..', '..####..', '..####..', '..####..']],
+  crown: ['왕관', ['#..##..#', '##.##.##', '########', '########', '########', '########', '.######.']],
+  zigzag: ['번개', ['....####', '...####.', '..####..', '.####...', '########', '########', '...####.', '..####..', '.####...', '####....']],
+  tower: ['탑', ['##.##.##', '########', '.######.', '.######.', '..####..', '..####..', '..####..', '..####..', '.######.', '.######.', '########', '########']],
+  snow: ['눈꽃', ['#..##..#', '.#.##.#.', '..####..', '########', '########', '..####..', '.#.##.#.', '#..##..#']],
+  smile: ['웃는 얼굴', ['.######.', '########', '#.####.#', '#.####.#', '########', '#.####.#', '##....##', '###..###', '.######.']],
+  frame2: ['겹 액자', ['########', '#......#', '#.####.#', '#.#..#.#', '#.#..#.#', '#.####.#', '#......#', '########']],
+  wave: ['파도', ['.##..##.', '##..##..', '########', '########', '..##..##', '.##..##.']]
 };
-// 30단계: [모양, 간식 종류 수, 특별한 패]. 6·11·16·21단계에서 하나씩 소개하고 한 판에 최대 두 가지
-// rock 바위(짝수), gold 황금, ice 얼음, bomb 시한폭탄(20단계 이후)
+// 60단계: [모양, 간식 종류 수, 특별한 패]. 10단계씩 한 장이고 장의 10번째는 보스 판
+// 소개: 6 바위 · 11 황금 · 16 얼음 · 21 폭탄 · 31 번개 · 41 안개. 한 판에 50단계까지는 두 가지, 51~59는 세 가지, 60은 네 가지
+// rock 바위(짝수), gold 황금, ice 얼음, bomb 시한폭탄, zap 번개(쌍 하나 더 제거), fog 안개(몇 번 맞추면 걷힘)
 const LEVELS = [
   ['r4x6', 6], ['r6x6', 8], ['r6x7', 10], ['round', 11], ['heart', 11],
   ['r6x9', 12, { rock: 2 }], ['islands', 13, { rock: 2 }], ['donut', 13], ['diamond', 14, { rock: 4 }], ['r7x10', 15, { rock: 4 }],
   ['cross', 14, { gold: 2 }], ['bands', 14, { gold: 1, rock: 2 }], ['heart2', 14, { gold: 2 }], ['stairs', 15, { rock: 4, gold: 1 }], ['r8x10', 17, { rock: 6, gold: 2 }],
   ['ex', 14, { ice: 4 }], ['glass', 15, { ice: 4, gold: 1 }], ['blocks', 16, { ice: 6 }], ['holes', 17, { ice: 6, rock: 2 }], ['frame', 17, { ice: 8, gold: 2 }],
   ['stripes', 17, { bomb: 1 }], ['r8x11', 19, { bomb: 1, gold: 2 }], ['diamond', 18, { bomb: 2, rock: 4 }], ['castle', 19, { ice: 8, bomb: 1 }], ['r8x11', 20, { bomb: 2, ice: 6 }],
-  ['islands', 18, { rock: 4, bomb: 2 }], ['holes', 20, { ice: 10, gold: 2 }], ['castle', 21, { bomb: 3, rock: 4 }], ['r8x12', 21, { ice: 10, bomb: 2 }], ['r8x12', 22, { ice: 10, bomb: 3 }]
+  ['islands', 18, { rock: 4, bomb: 2 }], ['holes', 20, { ice: 10, gold: 2 }], ['castle', 21, { bomb: 3, rock: 4 }], ['r8x12', 21, { ice: 10, bomb: 2 }], ['r8x12', 22, { ice: 10, bomb: 3 }],
+  ['star', 16, { zap: 2 }], ['house', 18, { zap: 2 }], ['butterfly', 18, { zap: 3, rock: 2 }], ['moon', 18, { zap: 2, gold: 2 }], ['tree', 19, { zap: 3 }],
+  ['flower', 19, { zap: 3, ice: 6 }], ['crown', 19, { zap: 2, bomb: 2 }], ['arrow', 19, { zap: 3, rock: 4 }], ['zigzag', 20, { zap: 3, ice: 6 }], ['r8x12', 22, { zap: 4, bomb: 2 }],
+  ['smile', 16, { fog: 3 }], ['snow', 17, { fog: 4 }], ['tower', 20, { fog: 4, rock: 2 }], ['frame2', 18, { fog: 4, gold: 2 }], ['house', 20, { fog: 5, ice: 6 }],
+  ['butterfly', 20, { fog: 5, zap: 3 }], ['star', 18, { fog: 6, bomb: 1 }], ['donut', 20, { fog: 5, rock: 4 }], ['castle', 21, { fog: 6, zap: 3 }], ['r8x12', 22, { fog: 6, ice: 8 }],
+  ['crown', 20, { zap: 3, fog: 4, ice: 4 }], ['tower', 21, { bomb: 2, fog: 4, rock: 2 }], ['smile', 20, { ice: 6, zap: 3, gold: 1 }], ['moon', 20, { rock: 4, fog: 4, bomb: 2 }], ['snow', 20, { zap: 4, ice: 4, bomb: 2 }],
+  ['tree', 21, { fog: 5, rock: 4, zap: 3 }], ['frame2', 20, { ice: 6, bomb: 2, fog: 4 }], ['castle', 22, { rock: 4, zap: 4, fog: 5 }], ['holes', 22, { bomb: 3, ice: 8, zap: 4 }], ['r8x12', 22, { bomb: 3, fog: 6, zap: 4, ice: 6 }]
 ];
+const CHAP_LEN = 10, CHAPTERS = ['냠냠 마을', '반짝 시장', '펑펑 공장', '번개 구름', '안개 숲', '왕 간식 성'];
+const chapOf = (n) => Math.ceil(n / CHAP_LEN), isBoss = (n) => n % CHAP_LEN === 0;
 const SPECIAL = {
   rock: { icon: '🪨', name: '바위', text: '바위는 없앨 수 없고 길을 막아요.\n돌아가는 길을 찾으세요. 망치로는 부술 수 있어요!' },
   gold: { icon: '🌟', name: '황금 패', text: '황금 패를 없애면\n시간 +8초, 점수 +500, 힌트 +1!' },
   ice: { icon: '❄️', name: '얼음 패', text: '꽁꽁 언 패는 고를 수 없어요.\n바로 옆 칸의 짝을 없애면 녹아요.' },
-  bomb: { icon: '💣', name: '시한폭탄 패', text: '숫자만큼 다른 짝을 없애기 전에 처리하세요.\n터지면 시간 -15초!' }
+  bomb: { icon: '💣', name: '시한폭탄 패', text: '숫자만큼 다른 짝을 없애기 전에 처리하세요.\n터지면 시간 -15초!' },
+  zap: { icon: '⚡', name: '번개 패', text: '번개 패를 없애면 옆에 있던 패 하나가\n짝과 함께 사라져요. 보너스 점수도 있어요!' },
+  fog: { icon: '🌫️', name: '안개 패', text: '안개에 가린 패는 고를 수 없어요.\n숫자만큼 짝을 맞추면 안개가 걷혀요.' }
 };
-const INTRO = { 6: 'rock', 11: 'gold', 16: 'ice', 21: 'bomb' };
+const INTRO = { 6: 'rock', 11: 'gold', 16: 'ice', 21: 'bomb', 31: 'zap', 41: 'fog' };
+const ZAP_SCORE = 150, fogFor = (n) => (n <= 44 ? 3 : n <= 54 ? 4 : 5);
 const GOLD_TIME = 8, GOLD_SCORE = 500, BOMB_PENALTY = 15, BOMB_SCORE = 300, HAMMER_SCORE = 50;
 const START_HAMMER = 1, MAX_HAMMER = 3, HAMMER_EVERY = 5;
 const fuseFor = (n) => (n <= 22 ? 14 : n <= 26 ? 12 : 10);
@@ -440,6 +469,7 @@ const Snd = {
   gold() { this.notes([784, 988, 1319, 1568, 2093], 0.1, 'triangle', 0.045, 0.055); },
   boom() { this.tone(150, 0.35, 'sawtooth', 0.07, 0, 40); this.tone(90, 0.45, 'square', 0.05, 0.05, 35); this.noise(0.45, 0.09, 700, 0, 'lowpass'); },
   smash() { this.tone(320, 0.08, 'square', 0.05, 0, 90); this.tone(120, 0.16, 'sawtooth', 0.05, 0.05, 50); this.noise(0.2, 0.06, 1200, 0.03, 'lowpass'); },
+  zap() { this.tone(1800, 0.14, 'sawtooth', 0.035, 0, 300); this.noise(0.18, 0.05, 5000); this.notes([1319, 1760, 2349], 0.06, 'square', 0.025, 0.05); },
   // 배경음악
   play(name, fast = false) {
     if (this.timer && this.track === name && this.fast === fast) return;
@@ -599,6 +629,18 @@ function drawRock(g, w, h) {
 }
 function drawMark(g, t, x, y, w, h, time) {
   const face = h * 0.91, top = y - h / 2 + w * 0.035, r = Math.min(w, h) * 0.2;
+  if (t.zap) {
+    const bx = x - w * 0.22, by = y + h * 0.17, br = w * 0.2, k = REDUCED ? 1 : 1 + 0.08 * Math.sin(time * 8 + x);
+    rr(g, x - w / 2 + w * 0.07, top + w * 0.04, w * 0.86, face - w * 0.1, r); g.strokeStyle = '#8a5cff'; g.lineWidth = w * 0.06; g.stroke();
+    ell(g, bx, by, br * k, br * k, '#6a3ce0'); ell(g, bx, by, br * k * 0.82, br * k * 0.82, '#8d6bff');
+    g.save(); g.translate(bx, by); g.scale(br * k / 15, br * k / 15); poly(g, [[3, -14], [-9, 3], [-1, 3], [-4, 15], [9, -3], [1, -3]], '#ffe14a'); g.restore();
+  }
+  if (t.fog > 0) {
+    box(g, x - w / 2 + w * 0.03, top - w * 0.01, w * 0.94, face, r, 'rgba(228,236,248,.97)');
+    [[-0.22, 0.06, 0.2], [0.02, -0.06, 0.24], [0.24, 0.06, 0.2], [-0.1, 0.22, 0.19], [0.16, 0.2, 0.19], [-0.28, 0.24, 0.14]].forEach(([px, py, pr]) => ell(g, x + w * px, y + h * py * 0.9, w * pr, w * pr * 0.82, 'rgba(255,255,255,.95)'));
+    ell(g, x, y + h * 0.3, w * 0.34, w * 0.07, 'rgba(160,176,205,.35)');
+    text(g, String(t.fog), x, y + h * 0.04, w * 0.36, '#5a6b8c');
+  }
   if (t.gold) {
     const k = 0.5 + 0.5 * Math.sin(time * 5 + x);
     rr(g, x - w / 2 + w * 0.07, top + w * 0.04, w * 0.86, face - w * 0.1, r); g.strokeStyle = '#ffb300'; g.lineWidth = w * 0.1; g.stroke(); g.strokeStyle = '#fff3a0'; g.lineWidth = w * 0.03; g.stroke();
@@ -624,7 +666,7 @@ function drawMark(g, t, x, y, w, h, time) {
 }
 
 // ===== 판 (선 잇기 · 밀기 · 섞기) =====
-const G = { diff: 'normal', idle: 0, state: 'TITLE', view: 'title', play: 'map', duel: null, duelSize: 'm', date: 0, result: null, fedStart: 0, mode: 'classic', stage: 1, score: 0, time: 0, maxTime: 1, hints: START_HINT, shufs: START_SHUF, W: 0, H: 0, cells: [], left: 0, dir: '', sel: -1, cur: -1, combo: 0, comboT: 0, best: 0, maxCombo: 0, pairs: 0, hint: null, hammers: START_HAMMER, hammer: false, intro: '', mask: [], paths: [], fly: [], bits: [], pops: [], chew: 0, shake: 0, banner: null, t: 0, tickT: 0, overAt: 0 };
+const G = { openCh: {}, diff: 'normal', idle: 0, state: 'TITLE', view: 'title', play: 'map', duel: null, duelSize: 'm', date: 0, result: null, fedStart: 0, mode: 'classic', stage: 1, score: 0, time: 0, maxTime: 1, hints: START_HINT, shufs: START_SHUF, W: 0, H: 0, cells: [], left: 0, dir: '', sel: -1, cur: -1, combo: 0, comboT: 0, best: 0, maxCombo: 0, pairs: 0, hint: null, hammers: START_HAMMER, hammer: false, intro: '', mask: [], paths: [], fly: [], bits: [], pops: [], chew: 0, shake: 0, banner: null, t: 0, tickT: 0, overAt: 0 };
 // cells: 바깥 한 칸을 포함한 (W+2)x(H+2) 배열. 빈칸은 null. G.mask는 패가 놓일 수 있는 칸(판 모양)
 const idxOf = (x, y) => (y + 1) * (G.W + 2) + (x + 1);
 const xOf = (i) => (i % (G.W + 2)) - 1;
@@ -663,7 +705,8 @@ function findPath(a, b) {
 }
 const tileList = () => { const r = []; for (let i = 0; i < G.cells.length; i++) if (G.cells[i] && !G.cells[i].rock) r.push(i); return r; };
 const rockList = () => { const r = []; for (let i = 0; i < G.cells.length; i++) if (G.cells[i] && G.cells[i].rock) r.push(i); return r; };
-const freeList = () => tileList().filter((i) => !G.cells[i].ice); // 고를 수 있는 패
+const locked = (t) => t.ice || t.fog > 0;
+const freeList = () => tileList().filter((i) => !locked(G.cells[i])); // 고를 수 있는 패
 function findMove() {
   const by = new Map();
   for (const i of freeList()) { const k = G.cells[i].k; if (!by.has(k)) by.set(k, []); by.get(k).push(i); }
@@ -694,8 +737,28 @@ function ensureMove() {
   shuffleKinds(); if (findMove()) return 'shuffle';
   const frozen = tileList().filter((i) => G.cells[i].ice);
   if (frozen.length) { frozen.forEach(thaw); if (!findMove()) shuffleKinds(); if (findMove()) return 'melt'; }
+  const fogged = tileList().filter((i) => G.cells[i].fog > 0);
+  if (fogged.length) { fogged.forEach(unfog); if (!findMove()) shuffleKinds(); if (findMove()) return 'fog'; }
   rockList().forEach(crumble); if (!findMove()) shuffleKinds();
   return 'crumble';
+}
+function unfog(i) { const t = G.cells[i]; if (!t || !(t.fog > 0)) return; t.fog = 0; t.shake = 0.3; burst(t.tx, t.ty, ['#fff', '#cfd8ea']); }
+// 짝을 하나 맞출 때마다 안개 숫자가 줄고, 0이 되면 걷힙니다
+function fogTick() {
+  let n = 0;
+  for (const i of tileList()) { const t = G.cells[i]; if (t.fog > 0 && --t.fog === 0) { t.shake = 0.35; burst(t.tx, t.ty, ['#fff', '#cfd8ea']); n++; } }
+  if (n) Snd.thaw();
+}
+// 번개 패: 옆의 패 하나를 짝과 함께 없앱니다(옆에 없으면 아무 패나)
+function zapExtra(x, y) {
+  const all = freeList(), near = all.filter((i) => Math.abs(xOf(i) - x) <= 1 && Math.abs(yOf(i) - y) <= 1), pool = near.length ? near : all;
+  if (!pool.length) return;
+  const n = pool[Math.floor(Math.random() * pool.length)], mates = tileList().filter((j) => j !== n && G.cells[j].k === G.cells[n].k);
+  if (!mates.length) return;
+  const m = mates.find((j) => !locked(G.cells[j])) ?? mates[0];
+  G.score += ZAP_SCORE; G.pairs++; Snd.zap(); if (!REDUCED) G.shake = Math.max(G.shake, 0.15);
+  pop(x, y - 0.5, `⚡ 보너스 +${ZAP_SCORE}`, '#6a3ce0', 1.2, 1.1);
+  take(n, m, true);
 }
 function thaw(i) { const t = G.cells[i]; if (!t || !t.ice) return false; t.ice = false; t.shake = 0.3; burst(t.tx, t.ty, ['#fff', '#bfe8ff']); return true; }
 function crumble(i) { const t = G.cells[i]; if (!t || !t.rock) return; burst(t.tx, t.ty, ['#8f8a84', '#c9c2b8']); G.cells[i] = null; }
@@ -735,22 +798,23 @@ function slide() {
 const rule = () => DIFF[G.play === 'map' ? G.diff : 'normal'];
 // 쉬움은 폭탄 대신 황금 패, 바위는 두 개까지, 얼음은 절반
 function easeExtra(e) {
-  const r = {}, gold = (e.gold || 0) + (e.bomb || 0);
+  const r = {}, gold = Math.min(5, (e.gold || 0) + (e.bomb || 0) + (e.fog || 0));
   if (e.rock) r.rock = Math.min(2, e.rock);
   if (gold) r.gold = gold;
   if (e.ice) r.ice = Math.ceil(e.ice / 2);
+  if (e.zap) r.zap = e.zap;
   return r;
 }
 function stageSpec(n, mode = G.mode, diff = G.diff) {
   const [key, base, raw = {}] = LEVELS[clamp(n, 1, LAST) - 1], [name, rows] = SHAPES[key], d = DIFF[diff];
   const extra = diff === 'easy' ? easeExtra(raw) : raw;
-  const rock = extra.rock || 0, gold = extra.gold || 0, ice = extra.ice || 0, bomb = extra.bomb || 0;
+  const rock = extra.rock || 0, gold = extra.gold || 0, ice = extra.ice || 0, bomb = extra.bomb || 0, zap = extra.zap || 0, fog = extra.fog || 0;
   const dir = mode === 'classic' || n < SLIDE_FROM ? '' : LOOP_DIRS[(n - SLIDE_FROM) % LOOP_DIRS.length];
   const pairs = rows.join('').split('#').length - 1 - rock >> 1;
-  const per = n <= 3 ? 3.2 : Math.max(2.2, 3.2 - (n - 3) * 0.045);
+  const per = n <= 3 ? 3.2 : n <= 30 ? Math.max(2.2, 3.2 - (n - 3) * 0.045) : Math.max(1.9, 2.2 - (n - 30) * 0.01);
   const icons = Object.keys(extra).map((k) => SPECIAL[k].icon).join('');
   const kinds = Math.min(d.kinds(base), pairs, SNACKS.length);
-  return { key, name, rows, w: rows[0].length, h: rows.length, kinds, dir, pairs, rock, gold, ice, bomb, extra, icons, time: Math.round((30 + pairs * per + ice * 2 + rock * 2 + bomb * 3) * d.time) };
+  return { key, name, rows, w: rows[0].length, h: rows.length, kinds, dir, pairs, rock, gold, ice, bomb, zap, fog, extra, icons, time: Math.round((30 + pairs * per + ice * 2 + rock * 2 + bomb * 3 + fog * 2) * d.time) };
 }
 // 가로 화면에서 판을 눕힐지: 네모 판은 눕히고, 모양 판은 칸이 너무 작아질 때만 눕힙니다
 const turned = (sp) => LAY.areaW > LAY.areaH * 1.15 && (sp.key[0] === 'r' && /\d/.test(sp.key[1]) || LAY.areaH / (sp.h + 0.8) < MIN_CELL_H);
@@ -777,12 +841,14 @@ function buildStage(n) {
   let c = 0;
   for (const [x, y] of spots) {
     if (G.cells[idxOf(x, y)]) continue;
-    G.cells[idxOf(x, y)] = { k: bag[c++], tx: x, ty: y, x, y: REDUCED ? y : y - G.H - 1 - Math.random() * 1.5, wait: REDUCED ? 0 : x * 0.03, shake: 0, gold: false, ice: false, fuse: 0 };
+    G.cells[idxOf(x, y)] = { k: bag[c++], tx: x, ty: y, x, y: REDUCED ? y : y - G.H - 1 - Math.random() * 1.5, wait: REDUCED ? 0 : x * 0.03, shake: 0, gold: false, ice: false, fuse: 0, zap: false, fog: 0 };
   }
   const marks = mix(spots.map(([x, y]) => idxOf(x, y)).filter((i) => !G.cells[i].rock)); let m = 0;
   for (let i = 0; i < sp.gold; i++) G.cells[marks[m++]].gold = true;
   for (let i = 0; i < sp.ice; i++) G.cells[marks[m++]].ice = true;
   for (let i = 0; i < sp.bomb; i++) G.cells[marks[m++]].fuse = fuseFor(n) + rule().fuse + i * 3;
+  for (let i = 0; i < sp.zap; i++) G.cells[marks[m++]].zap = true;
+  for (let i = 0; i < sp.fog; i++) G.cells[marks[m++]].fog = fogFor(n) + (i % 2);
   ensureMove(); G.hammer = false; G.idle = 0; rand = Math.random;
   G.left = bag.length; G.time = G.maxTime = sp.time; G.sel = -1; G.cur = -1; G.hint = null; G.combo = 0; G.comboT = 0;
   G.paths = []; G.fly = []; G.bits = []; G.pops = []; G.shake = 0;
@@ -835,7 +901,7 @@ function showIntro(key) {
   G.state = 'INFO'; G.intro = key; Snd.bgm(false); Snd.hint();
   $('iTitle').textContent = SPECIAL[key].icon + ' ' + SPECIAL[key].name; $('iText').textContent = SPECIAL[key].text;
   const g = $('infoCv').getContext('2d'); g.clearRect(0, 0, 200, 220); g.save(); g.translate(10, 5);
-  if (key === 'rock') drawRock(g, 180, 210); else { drawTile(g, 0, 180, 210); drawMark(g, { gold: key === 'gold', ice: key === 'ice', fuse: key === 'bomb' ? 12 : 0 }, 90, 105, 180, 210, 0); }
+  if (key === 'rock') drawRock(g, 180, 210); else { drawTile(g, 0, 180, 210); drawMark(g, { gold: key === 'gold', ice: key === 'ice', fuse: key === 'bomb' ? 12 : 0, zap: key === 'zap', fog: key === 'fog' ? 3 : 0 }, 90, 105, 180, 210, 0); }
   g.restore(); showScreen('scInfo');
 }
 function closeIntro() {
@@ -846,7 +912,7 @@ function closeIntro() {
 function stageBanner() {
   const sp = curSpec();
   const extra = Object.keys(sp.extra).map((k) => SPECIAL[k].icon + ' ' + SPECIAL[k].name).join('  ');
-  banner(G.play === 'daily' ? `오늘의 도전 · ${sp.name}` : `${G.diff === 'normal' ? '' : DIFF[G.diff].icon + ' '}${G.stage}단계 · ${sp.name}`, G.stage === 1 ? '같은 간식 두 개를 탭!' : extra || (G.dir ? DIR_INFO[G.dir][0] + ' ' + DIR_INFO[G.dir][1] : `패 ${G.left}장 · 간식 ${sp.kinds}종`));
+  banner(G.play === 'daily' ? `오늘의 도전 · ${sp.name}` : `${G.diff === 'normal' ? '' : DIFF[G.diff].icon + ' '}${isBoss(G.stage) ? '👑 보스 ' : ''}${G.stage}단계 · ${sp.name}`, G.stage === 1 ? '같은 간식 두 개를 탭!' : extra || (G.dir ? DIR_INFO[G.dir][0] + ' ' + DIR_INFO[G.dir][1] : `패 ${G.left}장 · 간식 ${sp.kinds}종`));
 }
 function tap(i) {
   if (G.state !== 'PLAYING') return;
@@ -855,6 +921,7 @@ function tap(i) {
   if (!t) { G.sel = -1; return; }
   if (t.rock) { Snd.no(); pop(t.tx, t.ty, '단단한 바위!', '#6a625a', 0.9); return; }
   if (t.ice) { t.shake = 0.35; Snd.no(); pop(t.tx, t.ty, '꽁꽁! 옆에서 녹여요', '#1f7fb8', 1); return; }
+  if (t.fog > 0) { t.shake = 0.35; Snd.no(); pop(t.tx, t.ty, `안개! ${t.fog}번 더 맞추면 걷혀요`, '#5a6b8c', 1.1); return; }
   if (G.sel === i) { G.sel = -1; Snd.unpick(); return; }
   if (G.sel >= 0 && G.cells[G.sel] && G.cells[G.sel].k === t.k) {
     const p = findPath(G.sel, i);
@@ -880,9 +947,10 @@ function match(a, b, pts) {
   settle();
 }
 // 두 패를 판에서 들어내 햄찌에게 보내고, 옆의 얼음을 녹입니다
-function take(a, b) {
+function take(a, b, chain = false) {
+  const zaps = [];
   [a, b].forEach((i, n) => {
-    const t = G.cells[i]; G.fly.push({ k: t.k, x: t.tx, y: t.ty, t: -0.16 - n * 0.08, n }); burst(t.tx, t.ty);
+    const t = G.cells[i]; if (t.zap && !chain) zaps.push([t.tx, t.ty]); G.fly.push({ k: t.k, x: t.tx, y: t.ty, t: -0.16 - n * 0.08, n }); burst(t.tx, t.ty);
     // 황금 보상과 폭탄 해체는 선으로 잇든 망치로 없애든 똑같이 받습니다
     if (t.gold && G.play === 'duel') { G.duel.score[G.duel.turn] += 1; Snd.gold(); pop(t.tx, t.ty - 0.6, '🌟 +1점', '#d98a00', 1.2); }
     else if (t.gold) { G.score += GOLD_SCORE; G.time = Math.min(G.maxTime, G.time + GOLD_TIME); if (G.hints < rule().maxHint) G.hints++; Snd.gold(); pop(t.tx, t.ty - 0.6, `🌟 +${GOLD_TIME}초 · 힌트`, '#d98a00', 1.2); }
@@ -891,6 +959,7 @@ function take(a, b) {
   G.cells[a] = null; G.cells[b] = null; G.left -= 2; G.sel = -1; G.hint = null; G.idle = 0;
   wd.fed += 2; wdSave();
   if (thawNear(a) + thawNear(b)) Snd.thaw();
+  if (!chain) { fogTick(); zaps.forEach(([x, y]) => zapExtra(x, y)); }
 }
 function tickBombs() {
   for (const i of tileList()) {
@@ -905,7 +974,7 @@ function settle() {
   if (G.left <= 0) { stageClear(); return; }
   slide();
   const how = ensureMove();
-  if (how) { wobble(); Snd.shuffle(); banner(how === 'shuffle' ? '짝이 없어서 섞었어요!' : how === 'melt' ? '얼음이 모두 녹았어요!' : '바위가 부서졌어요!', '🔀 공짜 도움'); }
+  if (how) { wobble(); Snd.shuffle(); banner(how === 'shuffle' ? '짝이 없어서 섞었어요!' : how === 'melt' ? '얼음이 모두 녹았어요!' : how === 'fog' ? '안개가 걷혔어요!' : '바위가 부서졌어요!', '🔀 공짜 도움'); }
   paintHud();
 }
 // 망치: 바위는 부수고, 패는 같은 간식 하나와 함께 길 없이 없앱니다
@@ -918,7 +987,7 @@ function smash(i) {
   const t = G.cells[i]; G.hammer = false; G.hammers = Math.max(0, G.hammers - 1); G.sel = -1; G.hint = null; Snd.smash(); buzz(40);
   if (!REDUCED) G.shake = 0.2;
   if (t.rock) { crumble(i); settle(); return; }
-  const mates = tileList().filter((j) => j !== i && G.cells[j].k === t.k), j = mates.find((q) => !G.cells[q].ice) ?? mates[0];
+  const mates = tileList().filter((j) => j !== i && G.cells[j].k === t.k), j = mates.find((q) => !locked(G.cells[q])) ?? mates[0];
   if (j === undefined) { paintHud(); return; }
   G.score += HAMMER_SCORE; G.pairs++; pop(t.tx, t.ty, '🔨 쾅!', '#b83e5e', 0.9, 1.2);
   take(i, j); settle();
@@ -948,12 +1017,12 @@ function stageClear() {
   const gotHam = !end && G.stage % HAMMER_EVERY === 0 && G.hammers < rule().maxHam;
   if (gotHint) G.hints++; if (gotShuf) G.shufs++; if (gotHam) G.hammers++; G.hammer = false;
   const rec = saveBest(false);
-  $('cTitle').textContent = end ? '30단계 전부 정복! 👑' : `${G.stage}단계 클리어! 🎉`;
+  $('cTitle').textContent = end ? `${LAST}단계 전부 정복! 👑` : isBoss(G.stage) ? `👑 ${chapOf(G.stage)}장 ${CHAPTERS[chapOf(G.stage) - 1]} 클리어!` : `${G.stage}단계 클리어! 🎉`;
   $('cStars').textContent = starText(got);
   $('cScore').textContent = G.score.toLocaleString();
   $('cStat').textContent = `남은 시간 ${left}초 + 단계 보너스 = +${bonus.toLocaleString()}${got < 3 ? `\n⭐ 시간을 ${Math.round(STAR3 * 100)}% 넘게 남기면 별 3개` : ''}${rec ? '\n🏆 최고 점수를 넘었어요!' : ''}${gotHint ? '\n💡 힌트 +1' : ''}${gotShuf ? '  🔀 섞기 +1' : ''}${gotHam ? '  🔨 망치 +1' : ''}`;
   if (end) $('cNext').textContent = `${MODES[G.mode]} ${DIFF[G.diff].name} 별 ${stars().reduce((a, b) => a + b, 0)}/${LAST * 3}\n별 3개를 모두 모아 보세요!`;
-  else { const sp = stageSpec(n); $('cNext').textContent = `다음 ${n}단계 · ${sp.name} · 패 ${sp.pairs * 2}장${sp.icons ? ' ' + sp.icons : ''}${dirText(sp, turned(sp)) ? '\n' + dirText(sp, turned(sp)) : ''}`; }
+  else { const sp = stageSpec(n); $('cNext').textContent = `${n % CHAP_LEN === 1 ? `새 장 · ${CHAPTERS[chapOf(n) - 1]}\n` : ''}다음 ${n}단계 · ${sp.name} · 패 ${sp.pairs * 2}장${sp.icons ? ' ' + sp.icons : ''}${dirText(sp, turned(sp)) ? '\n' + dirText(sp, turned(sp)) : ''}`; }
   $('btnNext').hidden = end;
   if (unlockText()) { $('cStat').textContent += '\n' + unlockText(); setTimeout(() => Snd.unlock(), 1500); }
   G.fedStart = wd.fed;
@@ -991,7 +1060,7 @@ function leave() { G.state = 'TITLE'; Snd.bgm(false); G.cells = []; G.fly = []; 
 function goTitle() { leave(); G.view = 'title'; paintTitle(); showScreen('scTitle'); Snd.bgm(true); }
 function showMap(mode) {
   if (MODES[mode]) { G.mode = mode; store.set(K.mode, mode); }
-  leave(); G.view = 'map'; showScreen('scMap'); paintMap(); Snd.bgm(true);
+  leave(); G.view = 'map'; G.openCh = { [chapOf(nextToPlay())]: true }; showScreen('scMap'); paintMap(); Snd.bgm(true);
 }
 function pause(on) {
   if (on) {
@@ -1091,7 +1160,7 @@ function render() {
     const x = px(t.x) + wob, y = py(t.y) - (sel ? ch * 0.06 : 0);
     if (y < -ch) continue;
     g.drawImage(tileSprite(t.k, cw, ch, LAY.dpr), x - cw / 2, y - ch / 2, cw, ch);
-    if (t.gold || t.ice || t.fuse > 0) drawMark(g, t, x, y, cw, ch, G.t);
+    if (t.gold || t.ice || t.fuse > 0 || t.zap || t.fog > 0) drawMark(g, t, x, y, cw, ch, G.t);
     if (sel) { outline(g, x, y, '#ff3f74', Math.max(3, cw * 0.09)); outline(g, x, y, '#fff', 1.5, -Math.max(2, cw * 0.06)); }
     if (hint) { const k = 0.5 + 0.5 * Math.sin(G.t * 9); outline(g, x, y, '#1fa8e0', 3 + k * 2.5, k * 2); text(g, '💡', x + cw * 0.3, y - ch * 0.3, cw * 0.36, '#000'); }
     if (G.cur === i) { g.setLineDash([6, 4]); outline(g, x, y, '#2a1a0a', 2.5, 2); g.setLineDash([]); }
@@ -1165,9 +1234,9 @@ const DAILY_SHAPES = ['round', 'heart', 'islands', 'donut', 'diamond', 'cross', 
 const DAILY_COUNT = { rock: 4, gold: 2, ice: 6, bomb: 1 };
 const DAILY_BONUS = 3000;
 function makeSpec(key, kinds, extra, dir, per) {
-  const [name, rows] = SHAPES[key], rock = extra.rock || 0, gold = extra.gold || 0, ice = extra.ice || 0, bomb = extra.bomb || 0;
+  const [name, rows] = SHAPES[key], rock = extra.rock || 0, gold = extra.gold || 0, ice = extra.ice || 0, bomb = extra.bomb || 0, zap = extra.zap || 0, fog = extra.fog || 0;
   const pairs = rows.join('').split('#').length - 1 - rock >> 1, icons = Object.keys(extra).map((k) => SPECIAL[k].icon).join('');
-  return { key, name, rows, w: rows[0].length, h: rows.length, kinds: Math.min(kinds, pairs), dir, pairs, rock, gold, ice, bomb, extra, icons, time: Math.round(30 + pairs * per + ice * 2 + rock * 2 + bomb * 3) };
+  return { key, name, rows, w: rows[0].length, h: rows.length, kinds: Math.min(kinds, pairs), dir, pairs, rock, gold, ice, bomb, zap, fog, extra, icons, time: Math.round(30 + pairs * per + ice * 2 + rock * 2 + bomb * 3 + fog * 2) };
 }
 // 날짜가 같으면 누구에게나 같은 판
 function dailySpec(date) {
@@ -1253,6 +1322,13 @@ function drawWdPrev(t) { wdCv.clearRect(0, 0, 280, 280); G.chew = Math.max(0, G.
 // ===== 화면과 화면 요소 =====
 function showScreen(id) { ['scTitle', 'scMap', 'scWd', 'scDuel', 'scPause', 'scClear', 'scOver', 'scInfo'].forEach((s) => { $(s).hidden = s !== id; }); if (id) $(id).scrollTop = 0; }
 // 단계 지도: 모양 미리보기 + 별 + 잠금
+// 장 머리글: 누르면 그 장의 단계를 펼치거나 접습니다
+function chapHead(ch, a) {
+  const from = (ch - 1) * CHAP_LEN, got = a.slice(from, from + CHAP_LEN).reduce((x, y) => x + y, 0), lock = !unlocked(from + 1, a), b = document.createElement('button');
+  b.className = 'chh' + (G.openCh[ch] ? ' on' : ''); b.dataset.ch = ch; b.setAttribute('aria-expanded', G.openCh[ch] ? 'true' : 'false');
+  b.textContent = `${lock ? '🔒 ' : ''}${ch}장 · ${CHAPTERS[ch - 1]}   ⭐ ${got}/${CHAP_LEN * 3}   ${G.openCh[ch] ? '▲' : '▼'}`;
+  return b;
+}
 function paintMap() {
   const a = stars(), cur = nextToPlay(), grid = $('mapGrid');
   $('tabClassic').classList.toggle('on', G.mode === 'classic'); $('tabSlide').classList.toggle('on', G.mode === 'slide');
@@ -1261,12 +1337,14 @@ function paintMap() {
   $('btnGo').textContent = `▶ ${cur}단계 ${a[cur - 1] ? '다시 하기' : '하기'}`; $('btnGo').dataset.n = cur;
   grid.textContent = '';
   LEVELS.forEach((l, i) => {
-    const n = i + 1, open = unlocked(n, a), sp = stageSpec(n), b = document.createElement('button');
+    const n = i + 1, ch = chapOf(n), open = unlocked(n, a), sp = stageSpec(n), b = document.createElement('button');
+    if (n % CHAP_LEN === 1) grid.appendChild(chapHead(ch, a));
+    if (!G.openCh[ch]) return;
     b.className = 'lv' + (n === cur ? ' cur' : '') + (open ? '' : ' lock'); b.disabled = !open; b.dataset.n = n;
     b.setAttribute('aria-label', `${n}단계 ${sp.name}${open ? ` 별 ${a[i]}개` : ' 잠김'}`);
     const c = document.createElement('canvas'); c.width = 64; c.height = 72; const g = c.getContext('2d'), s = Math.min(64 / sp.w, 72 / sp.h);
     sp.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') box(g, (64 - sp.w * s) / 2 + x * s + 0.6, (72 - sp.h * s) / 2 + y * s + 0.6, s - 1.2, s - 1.2, 1.5, !open ? '#cdb9a4' : a[i] ? '#ffa53d' : '#ff7f9e'); }));
-    const num = document.createElement('b'); num.textContent = open ? n : '🔒 ' + n;
+    const num = document.createElement('b'); num.textContent = (isBoss(n) ? '👑' : '') + (open ? n : '🔒 ' + n);
     const st = document.createElement('span'); st.textContent = starText(a[i]);
     const ic = document.createElement('i'); ic.textContent = sp.icons;
     b.append(num, c, ic, st); grid.appendChild(b);
@@ -1289,7 +1367,7 @@ function paintTime() {
 }
 const lowTime = () => (G.play === 'duel' ? DUEL_LOW : LOW_TIME);
 function paintSnd() { $('btnSnd').textContent = Snd.muted ? '🔇' : '🔊'; $('btnMus').textContent = Snd.musicOff ? '🎵 배경음악 꺼짐' : '🎵 배경음악 켜짐'; }
-function setDiff(k) { if (!DIFF[k]) return; G.diff = k; store.set(K.diff, k); Snd.ui(); paintMap(); }
+function setDiff(k) { if (!DIFF[k]) return; G.diff = k; store.set(K.diff, k); Snd.ui(); G.openCh = { [chapOf(nextToPlay())]: true }; paintMap(); }
 function paintTitle() {
   const all = records(), tag = G.diff === 'normal' ? '' : ' ' + DIFF[G.diff].name;
   Object.keys(MODES).forEach((m) => { const n = stars(m).reduce((x, y) => x + y, 0); $(m === 'classic' ? 'sClassic' : 'sSlide').textContent = n ? ` · ⭐ ${n}` : ''; });
@@ -1362,7 +1440,10 @@ bind('btnStart', () => showMap('classic')); bind('btnSlide', () => showMap('slid
 bind('btnBack', goTitle); bind('tabClassic', () => showMap('classic')); bind('tabSlide', () => showMap('slide'));
 Object.keys(DIFF).forEach((k) => bind('diff_' + k, () => setDiff(k)));
 bind('btnGo', () => startGame(G.mode, Number($('btnGo').dataset.n)));
-$('mapGrid').addEventListener('click', (e) => { const b = e.target.closest('.lv'); if (!b || b.disabled) return; Snd.init(); Snd.ui(); startGame(G.mode, Number(b.dataset.n)); });
+$('mapGrid').addEventListener('click', (e) => {
+  const h = e.target.closest('.chh');
+  if (h) { Snd.init(); Snd.ui(); const sc = $('scMap'), y = sc.scrollTop; G.openCh[h.dataset.ch] = !G.openCh[h.dataset.ch]; paintMap(); sc.scrollTop = y; return; }
+  const b = e.target.closest('.lv'); if (!b || b.disabled) return; Snd.init(); Snd.ui(); startGame(G.mode, Number(b.dataset.n)); });
 bind('btnPMap', backMenu); bind('btnCMap', () => showMap()); bind('btnCAgain', retry);
 bind('btnDaily', startDaily); bind('btnDuel', showDuel); bind('btnWd', showWd); bind('btnDuelBack', goTitle); bind('btnWdBack', goTitle); bind('btnWdRnd', randomWd);
 bind('btnDuelS', () => startDuel('s')); bind('btnDuelM', () => startDuel('m')); bind('btnDuelL', () => startDuel('l'));
