@@ -5,14 +5,18 @@ window.GAMES = [
   {
     id: 'yum-sacheon',
     title: '냠냠 사천성',
-    desc: '같은 간식 두 개를 선으로 이어 햄찌에게 냠! 단계가 오르면 남은 패가 와르르 밀리고, 빠르게 이으면 콤보가 터지는 사천성 퍼즐',
+    desc: '같은 간식 두 개를 선으로 이어 햄찌에게 냠! 모양 판 30단계 별 모으기, 쉬움·보통·어려움, 특별한 패와 망치, 오늘의 도전, 둘이서 대결, 햄찌 꾸미기까지',
     path: 'games/yum-sacheon/yum-sacheon.html',
     icon: '🐹',
     colors: ['#ffb347', '#ff6f91'],
     tags: ['퍼즐', '사천성', '콤보'],
     isNew: true,
     hiKey: 'retro_yum-sacheon_hi',
-    hiLabel: (v) => (v && v.score ? `최고 ${Number(v.score).toLocaleString()}점 · ${v.stage}단계` : '')
+    hiLabel: (v) => {
+      // 모드·난이도별 기록(예: classic, slide_easy) 중 가장 높은 점수. 예전 형식 {score, stage}도 읽는다
+      const best = v ? [v, ...Object.values(v)].filter((r) => r && r.score).sort((a, b) => b.score - a.score)[0] : null;
+      return best ? `최고 ${Number(best.score).toLocaleString()}점 · ${best.stage}단계` : '';
+    }
   },
   {
     id: 'maze-quest',
