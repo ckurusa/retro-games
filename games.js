@@ -3,6 +3,18 @@
 // hiKey: 허브 카드에 보여 줄 하이스코어의 localStorage 키 (없으면 생략), hiLabel: 표시 문구
 window.GAMES = [
   {
+    id: 'yum-sacheon',
+    title: '냠냠 사천성',
+    desc: '같은 간식 두 개를 선으로 이어 햄찌에게 냠! 단계가 오르면 남은 패가 와르르 밀리고, 빠르게 이으면 콤보가 터지는 사천성 퍼즐',
+    path: 'games/yum-sacheon/yum-sacheon.html',
+    icon: '🐹',
+    colors: ['#ffb347', '#ff6f91'],
+    tags: ['퍼즐', '사천성', '콤보'],
+    isNew: true,
+    hiKey: 'retro_yum-sacheon_hi',
+    hiLabel: (v) => (v && v.score ? `최고 ${Number(v.score).toLocaleString()}점 · ${v.stage}단계` : '')
+  },
+  {
     id: 'maze-quest',
     title: '미로 탈출 대모험',
     desc: '안개 낀 미로에서 출구를 찾아라! 손전등·지도·망치·번개 신발을 모으고 열쇠 문·불길·유령을 피해 깊이 내려가는 도트 미로찾기. 클래식·모험·도전 3가지 모드',
