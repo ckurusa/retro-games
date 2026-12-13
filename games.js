@@ -3,6 +3,18 @@
 // hiKey: 허브 카드에 보여 줄 하이스코어의 localStorage 키 (없으면 생략), hiLabel: 표시 문구
 window.GAMES = [
   {
+    id: 'comet-pinball',
+    title: '별똥 핀볼',
+    desc: '공으로 별을 톡톡! 별자리 16개를 완성하는 3D 우주 핀볼. 공 잡기 플리퍼, 블랙홀, 완성하면 팡파르와 공 3개 파티',
+    path: 'games/comet-pinball/comet-pinball.html',
+    icon: '🌠',
+    colors: ['#38e8ff', '#ff4fd8'],
+    tags: ['아케이드', '핀볼', '별자리'],
+    isNew: true,
+    hiKey: 'retro_comet-pinball_hi',
+    hiLabel: (v) => `최고 ${Number(v).toLocaleString()}점`
+  },
+  {
     id: 'yum-sacheon',
     title: '냠냠 사천성',
     desc: '같은 간식 두 개를 선으로 이어 햄찌에게 냠! 모양 판 60단계 별 모으기, 쉬움·보통·어려움, 특별한 패와 망치, 오늘의 도전, 둘이서 대결, 햄찌 꾸미기까지',
