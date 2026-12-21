@@ -150,5 +150,17 @@ window.GAMES = [
     isNew: true,
     hiKey: 'retro_neon-smash_hi',
     hiLabel: (v) => `최고 ${Number(v).toLocaleString()}점`
+  },
+  {
+    id: 'family-speed-quiz',
+    title: '가족 스피드 퀴즈',
+    desc: '태블릿 한 대로 가족 두 팀이 겨루는 몸으로 말해요! 공주풍 팀 VS 로봇풍 팀, 60초·90초·무제한',
+    path: 'games/family-speed-quiz/family-speed-quiz.html',
+    icon: '🎤',
+    colors: ['#ff7ac1', '#4aa3ff'],
+    tags: ['파티', '가족', '퀴즈'],
+    isNew: true,
+    hiKey: 'retro_family-speed-quiz_hi',
+    hiLabel: (v) => (v && v['90'] ? `90초 최고 ${v['90']}개` : v && v['60'] ? `60초 최고 ${v['60']}개` : v && v.free ? `무제한 최고 ${v.free}초` : '')
   }
 ];
