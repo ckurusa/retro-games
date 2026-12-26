@@ -162,5 +162,18 @@ window.GAMES = [
     isNew: true,
     hiKey: 'retro_family-speed-quiz_hi',
     hiLabel: (v) => (v && v['90'] ? `90초 최고 ${v['90']}개` : v && v['60'] ? `60초 최고 ${v['60']}개` : v && v.free ? `무제한 최고 ${v.free}초` : '')
+  },
+  {
+    id: 'careful-carry',
+    title: '조심조심 나르기',
+    desc: '🧪 테스트 중입니다. 눌러서 비밀번호 4자리를 입력하면 시작해요. 폰·태블릿을 쟁반처럼 들고 집안을 걸으며 물·달걀·닭·펭귄 12가지를 옮겨요 (센서 사용)',
+    path: 'games/careful-carry/careful-carry-test.html',
+    icon: '🥚',
+    colors: ['#ffd35c', '#ff7ab0'],
+    tags: ['테스트 중', '센서', '가족'],
+    isNew: false,
+    isTest: true,
+    hiKey: 'retro_careful-carry_hi',
+    hiLabel: (v) => (v && v.done ? `완주한 물건 ${Object.keys(v.done).length}/12` : '')
   }
 ];
