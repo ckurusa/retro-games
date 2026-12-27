@@ -193,7 +193,7 @@
 </div>
 <script>
 (function () {
-  const SALT = '4c0226a8bd6ddc9f', HASH = 'f29837a1ac690e52aa48b9dc02d8144529922648645683517f02e5c4bf9d614f', KEY = 'retro_careful-carry_test_ok';
+  const SALT = 'dcad346037efc8d5', HASH = 'caf3c7f7720f356acf268cc8536c78952ee835a41499769814321a6a2bb50da1', KEY = 'retro_careful-carry_test_ok';
   const gate = document.getElementById('gate'), msg = document.getElementById('gmsg'), dots = gate.querySelectorAll('.dots i');
   let buf = '';
   function open() { document.body.classList.add('unlocked'); }
@@ -2305,6 +2305,13 @@ function onLeave() {
   else if (S === 'DPLAY') pauseDig();
   else if (S === 'APLAY') pauseAim();
 }
+// 시스템 뒤로 가기: 게임 도중에는 허브로 나가지 않고 나르기 놀이 첫 화면으로, 첫 화면에서는 원래대로 나간다
+try { history.replaceState({ cc: 0 }, ''); history.pushState({ cc: 1 }, ''); } catch (e) { /* 무시 */ }
+window.addEventListener('popstate', () => {
+  if (!$('pgTitle').hidden) { try { history.back(); } catch (e) { /* 무시 */ } return; }
+  try { history.pushState({ cc: 1 }, ''); } catch (e) { /* 무시 */ }
+  releaseWake(); $('over').hidden = true; $('shootBar').hidden = true; goTitle();
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) onLeave(); else if (S === 'PLAY' || S === 'PAUSED' || S === 'CONFIRM' || S === 'MPLAY' || S === 'MPAUSED' || S === 'DPLAY' || S === 'DPAUSED' || S === 'APLAY' || S === 'APAUSED') requestWake(); });
 window.addEventListener('blur', onLeave); window.addEventListener('pagehide', onLeave);
 window.addEventListener('resize', () => { if (!$('pgPlay').hidden) sizeCanvas(); });
