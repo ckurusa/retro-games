@@ -141,8 +141,16 @@
   .sc canvas { flex: none; width: 76px; height: 76px; }
   .sc b { display: block; font-size: 20px; } .sc span.d { display: block; font-size: 13px; color: var(--mute); font-weight: 600; line-height: 1.5; margin-top: 3px; }
   .sc .pg { display: inline-block; margin-top: 5px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: #ffd699; }
-  .sc.c1 { background: linear-gradient(135deg, rgba(76,141,255,.28), rgba(255,255,255,.05)); } .sc.c2 { background: linear-gradient(135deg, rgba(255,127,191,.26), rgba(255,255,255,.05)); }   /* 구슬 나르기 지도 */
+  .sc.c1 { background: linear-gradient(135deg, rgba(76,141,255,.28), rgba(255,255,255,.05)); } .sc.c2 { background: linear-gradient(135deg, rgba(255,127,191,.26), rgba(255,255,255,.05)); } .sc.c3 { background: linear-gradient(135deg, rgba(94,224,255,.24), rgba(255,255,255,.05)); } .sc.c4 { background: linear-gradient(135deg, rgba(255,122,89,.26), rgba(255,255,255,.05)); }   /* 구슬 나르기 지도 */
   .th { width: 100%; max-width: 640px; margin-top: 16px; } .th h3 { font-size: 21px; }
+  .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 560px; margin: 10px auto; } .pgrid.c3 { grid-template-columns: repeat(3, 1fr); }
+  .pgrid button { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px 4px; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 104px; justify-content: center; }
+  .pgrid button canvas { width: 100%; max-width: 84px; height: auto; border-radius: 10px; }
+  .pgrid .nm { font-size: 12px; font-weight: 700; line-height: 1.25; } .pgrid .st { font-size: 12px; letter-spacing: 1px; color: #ffd36b; font-weight: 700; }
+  .pgrid button.lock { opacity: .4; } .pgrid button.next { border-color: #ffd36b; box-shadow: 0 0 16px rgba(255,211,107,.5); animation: pulse 1.2s infinite; }
+  #shootBar { display: flex; justify-content: center; padding: 8px 12px 14px; } #shootBar[hidden] { display: none; }
+  #shootBar button { width: min(92vw, 420px); min-height: 84px; font-size: 26px; font-weight: 900; border-radius: 22px; background: linear-gradient(#ff7a59, #e63d52); color: #fff; box-shadow: 0 8px 22px rgba(230,61,82,.4), inset 0 1px 0 rgba(255,255,255,.4); border: 0; }
+  #shootBar button:active { transform: translateY(3px); }
   .lv { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
   .lv button { min-height: 72px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-size: 21px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
   .lv button .st { font-size: 12px; letter-spacing: 1px; color: #ffd36b; font-weight: 700; }
@@ -185,7 +193,7 @@
 </div>
 <script>
 (function () {
-  const SALT = '0bf97f4d5bb03c78', HASH = 'a3c5b30f82d07ff84ac4494136679d6a4f60e406052445f12a88198371d28cf5', KEY = 'retro_careful-carry_test_ok';
+  const SALT = '40f0e1bcfe05617d', HASH = 'a04ddd966bed147ca8f772d24e7b4607a8648dbbfad2ab54d380ad29000c01f2', KEY = 'retro_careful-carry_test_ok';
   const gate = document.getElementById('gate'), msg = document.getElementById('gmsg'), dots = gate.querySelectorAll('.dots i');
   let buf = '';
   function open() { document.body.classList.add('unlocked'); }
@@ -219,10 +227,12 @@
   <section class="page" id="pgTitle">
     <div class="eyebrow">CARRY SERIES</div>
     <h1 class="logo">나르기 놀이</h1>
-    <p class="sub">폰을 들고 걷고, 기울여 굴리며 함께 웃어요.<br>하고 싶은 놀이를 골라요.</p>
+    <p class="sub">폰을 들고 걷고, 기울여 굴리고, 맞혀 보며 함께 웃어요.<br>하고 싶은 놀이를 골라요.</p>
     <div class="series">
       <button class="sc c1" data-act="goCarry"><canvas width="120" height="120" data-thumb="water"></canvas><div><b>조심조심 나르기</b><span class="d">물·달걀·닭… 12가지를 흘리지 않고 집안을 걸어요</span><span class="pg" id="scCarry"></span></div></button>
       <button class="sc c2" data-act="goMarble"><canvas width="120" height="120" data-thumb="marble"></canvas><div><b>구슬 나르기</b><span class="d">폰을 기울여 구슬을 출구까지! 30레벨, 테마 3개</span><span class="pg" id="scMarble"></span></div></button>
+      <button class="sc c3" data-act="goDig"><canvas width="120" height="120" data-thumb="dig"></canvas><div><b>그림 발굴</b><span class="d">구슬로 덮개를 벗기고 숨은 그림을 찾아요! 그림 8장</span><span class="pg" id="scDig"></span></div></button>
+      <button class="sc c4" data-act="goAim"><canvas width="120" height="120" data-thumb="aim"></canvas><div><b>조준 놀이</b><span class="d">폰을 기울여 조준하고 쏴요! 양궁·다트 6단계</span><span class="pg" id="scAim"></span></div></button>
     </div>
     <div class="row"><button class="btn gray" data-act="setup">⚙ 설정</button></div>
     <a class="home-link" href="https://ckurusa.github.io/retro-games/">🏠 레트로 게임 목록</a>
@@ -239,6 +249,7 @@
       <div class="ov sticker" id="countOv" hidden></div>
     </div>
     <div id="pad"><button data-pad="l">◀</button><button data-pad="u">▲</button><button data-pad="d">▼</button><button data-pad="r">▶</button><button class="walk" data-pad="w">👣 걷는 흔들림</button></div>
+    <div id="shootBar" hidden><button data-act="shoot">🎯 쏘기!</button></div>
     <div id="acts"><button class="done" data-act="arrive">🏁 도착!</button></div>
   </section>
   <section class="page" id="pgResult" hidden></section>
@@ -339,6 +350,7 @@ if (!hi.done || typeof hi.done !== 'object') hi.done = {};
 if (!hi.marble || typeof hi.marble !== 'object') hi.marble = {};
 if (!hi.marble.stars || typeof hi.marble.stars !== 'object') hi.marble.stars = {};
 if (!hi.marble.best || typeof hi.marble.best !== 'object') hi.marble.best = {};
+for (const k of ['dig', 'aim']) { if (!hi[k] || typeof hi[k] !== 'object') hi[k] = {}; if (!hi[k].stars || typeof hi[k].stars !== 'object') hi[k].stars = {}; if (!hi[k].best || typeof hi[k].best !== 'object') hi[k].best = {}; }
 const saveCfg = () => store.set(KEY_CFG, cfg);
 const playerName = (i) => cfg.players[i] || (i + 1) + '번 도전자';
 
@@ -465,6 +477,10 @@ const Snd = {
       case 'ice': this.noise(0.12, 0.2, 0, 4000); T(2400, 0.06, 'triangle', 0.06); break;
       case 'fan': [72, 76, 79, 84, 79, 84, 88].forEach((n, i) => { T(mf(n), 0.24, 'triangle', 0.18, i * 0.11); T(mf(n - 12), 0.24, 'sine', 0.1, i * 0.11); }); break;
       case 'timeup': [88, 84, 79, 72].forEach((n, i) => T(mf(n), 0.26, 'triangle', 0.18, i * 0.12)); break;
+      case 'shot': this.noise(0.18, 0.18, 0, 5000); T(700, 0.16, 'sawtooth', 0.05, 0, 180); break;
+      case 'thunk': this.noise(0.1, 0.3, 0, 700); T(120, 0.16, 'sine', 0.3, 0, 50); break;
+      case 'bull': [84, 88, 91, 96].forEach((n, i) => T(mf(n), 0.3, 'triangle', 0.12, i * 0.06)); this.noise(0.08, 0.2, 0, 900); T(130, 0.14, 'sine', 0.28, 0, 50); break;
+      case 'scrape': this.noise(0.07, 0.06, 0, 2200); break;
       case 'stamp': this.noise(0.1, 0.22, 0, 900); T(150, 0.12, 'sine', 0.25, 0, 60); T(2200, 0.03, 'square', 0.04, 0.02); break;
       case 'lift': [60, 64, 67].forEach((n, i) => T(mf(n), 0.1, 'triangle', 0.12, i * 0.06)); break;
       case 'slosh': this.noise(0.22, 0.06, 0, 700 + Math.random() * 300); break;
@@ -1022,14 +1038,15 @@ const PAGES = ['pgTitle', 'pgSetup', 'pgSelect', 'pgReady', 'pgPlay', 'pgResult'
 function show(id) {
   PAGES.forEach((p) => { $(p).hidden = p !== id; });
   $('btnHome').hidden = id === 'pgTitle';
-  $('over').hidden = true;
+  $('over').hidden = true; $('shootBar').hidden = true;
 }
 let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200); }
 function fmtTime(sec) { sec = Math.max(0, sec); const m = Math.floor(sec / 60), s = sec - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
-function goTitle() { S = 'TITLE'; G = null; P = null; MG = null; M = null; releaseWake(); BGM.stop(); BGM.duck(false); $('pgPlay').style.background = ''; show('pgTitle'); renderTitleProgress(); }
+function goTitle() { S = 'TITLE'; G = null; P = null; MG = null; M = null; DG = null; D = null; AG = null; A = null; releaseWake(); BGM.stop(); BGM.duck(false); $('pgPlay').style.background = ''; show('pgTitle'); renderTitleProgress(); }
 function renderTitleProgress() {
   const done = Object.keys(hi.done).filter((k) => ITEM_BY_ID[k]).length; let stars = 0; for (const k in hi.marble.stars) stars += hi.marble.stars[k];
+  const dn = Object.keys(hi.dig.stars).filter((k) => hi.dig.stars[k] > 0).length, an = Object.keys(hi.aim.stars).reduce((q, k) => q + (hi.aim.stars[k] || 0), 0), d3 = $('scDig'), a4 = $('scAim'); if (d3) d3.textContent = '그림 ' + dn + '/' + DIG_PICS.length; if (a4) a4.textContent = '⭐ ' + an + '/' + (AIM_STAGES.length * 3);
   const a = $('scCarry'), b = $('scMarble');  if (a) a.textContent = '완주 ' + done + '/' + ITEMS.length; if (b) b.textContent = '⭐ ' + stars + '/' + (M_LEVELS * 3);
 }
 let setupBack = 'TITLE';
@@ -1129,6 +1146,8 @@ function calHere() {   // 수평을 못 맞출 때: 지금 자세를 기준으�
 // ----- 카운트다운 → 플레이 -----
 function beginCount() {
   if (MG) { beginMarbleCount(); return; }
+  if (DG) { beginDigCount(); return; }
+  if (AG) { beginAimCount(); return; }
   $('pgPlay').style.background = '';
   S = 'COUNT'; show('pgPlay'); Snd.init();
   const it = G.item;
@@ -1197,6 +1216,8 @@ function handleEvents(dt) {
 function update(dt) {
   if (S === 'CAL') { calUpdate(dt); return; }
   if (S === 'MCOUNT' || S === 'MPLAY' || S === 'MDONE') { marbleUpdate(dt); return; }
+  if (S === 'DCOUNT' || S === 'DPLAY' || S === 'DDONE') { digUpdate(dt); return; }
+  if (S === 'ACOUNT' || S === 'APLAY' || S === 'ADONE') { aimUpdate(dt); return; }
   if (S === 'COUNT') {
     P.cnt -= dt; const n = Math.ceil(P.cnt);
     if (P.cnt > 0) { if (n !== P.lastCnt) { P.lastCnt = n; $('countOv').textContent = n; Snd.p('count'); } }
@@ -1612,6 +1633,442 @@ function pauseGame() {
 }
 function resumeGame() { if (S !== 'PAUSED') return; BGM.duck(false); $('over').hidden = true; S = 'PLAY'; Snd.init(); requestWake(); }
 
+// ===== 그림 발굴 (시리즈 3): 구슬을 굴려 덮개를 벗기고 숨은 그림을 찾는다 =====
+const DG_BOARD = 288, DG_OX = 36, DG_OY = 36, DG_GN = 36, DG_CELL = 8, DG_BRUSH = 17, DG_TILE_OK = 0.8, DG_COUNT_SEC = 2, DG_ACC = 520, DG_VMAX = 230, DG_FR = 1.5, DG_PAR2 = 55, DG_PAR3 = 34, DG_R = 11;
+const lgr = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+const rgr = (c, x, y, r0, r1, st) => { const g = c.createRadialGradient(x, y, r0, x, y, r1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+const dgPoly = (c, pts, fill) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = fill; c.fill(); };
+const dgStars = (c, n, seed, ymax, a) => { c.save(); for (let i = 0; i < n; i++) { const x = mHash(seed + i) * 288, y = mHash(seed + i + 77) * ymax, r = 0.5 + mHash(seed + i + 150) * 1.3; c.globalAlpha = (a || 0.9) * (0.4 + mHash(seed + i + 9) * 0.6); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.restore(); };
+const DIG_NAMES = ['노을 진 산', '달빛 마을', '우주 로켓', '바다의 고래', '밤하늘 불꽃놀이', '오로라 숲', '등대가 있는 절벽', '여우'];
+const DIG_PICS = [
+  function (c) {   // 노을 진 산
+    c.fillStyle = lgr(c, 0, 0, 0, 288, [[0, '#2a0f56'], [0.45, '#c23a86'], [0.75, '#ff9a62'], [1, '#ffd08a']]); c.fillRect(0, 0, 288, 288);
+    dgStars(c, 40, 1, 110, 0.7);
+    c.fillStyle = rgr(c, 150, 178, 6, 130, [[0, 'rgba(255,240,200,.95)'], [0.25, 'rgba(255,190,120,.5)'], [1, 'rgba(255,120,120,0)']]); c.fillRect(0, 0, 288, 288);
+    circ(c, 150, 178, 34); c.fillStyle = lgr(c, 0, 144, 0, 212, [[0, '#fffbe8'], [1, '#ffc27a']]); c.fill();
+    dgPoly(c, [[0, 200], [40, 160], [70, 185], [110, 140], [150, 190], [190, 150], [230, 185], [288, 145], [288, 288], [0, 288]], '#7a2f78');
+    dgPoly(c, [[0, 225], [50, 185], [95, 215], [140, 175], [190, 220], [240, 190], [288, 225], [288, 288], [0, 288]], '#4a1f62');
+    dgPoly(c, [[0, 256], [60, 222], [110, 250], [170, 215], [230, 248], [288, 230], [288, 288], [0, 288]], '#241043');
+    c.strokeStyle = '#2a1040'; c.lineWidth = 2; c.lineCap = 'round';
+    [[210, 80, 1], [232, 96, 0.8], [190, 100, 0.7]].forEach(([x, y, s]) => { c.beginPath(); c.moveTo(x - 8 * s, y); c.quadraticCurveTo(x - 4 * s, y - 6 * s, x, y); c.quadraticCurveTo(x + 4 * s, y - 6 * s, x + 8 * s, y); c.stroke(); });
+  },
+  function (c) {   // 달빛 마을
+    c.fillStyle = lgr(c, 0, 0, 0, 288, [[0, '#050a22'], [1, '#27346f']]); c.fillRect(0, 0, 288, 288);
+    dgStars(c, 70, 3, 170, 1);
+    c.fillStyle = rgr(c, 190, 84, 10, 120, [[0, 'rgba(255,248,214,.55)'], [1, 'rgba(255,248,214,0)']]); c.fillRect(0, 0, 288, 288);
+    circ(c, 190, 84, 38); c.fillStyle = lgr(c, 150, 46, 230, 122, [[0, '#fffbe6'], [1, '#f1dfa0']]); c.fill();
+    [[176, 72, 7], [200, 98, 9], [206, 70, 5], [180, 100, 5]].forEach(([x, y, r]) => { circ(c, x, y, r); c.fillStyle = 'rgba(205,185,120,.35)'; c.fill(); });
+    dgPoly(c, [[0, 200], [60, 170], [120, 195], [190, 165], [250, 190], [288, 175], [288, 288], [0, 288]], '#121a45');
+    [[30, 206, 34, 40], [84, 214, 28, 34], [140, 200, 40, 46], [200, 212, 30, 36], [246, 204, 32, 42]].forEach(([x, y, w, h], i) => {
+      dgPoly(c, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '#0b1132'); dgPoly(c, [[x - 4, y], [x + w / 2, y - w * 0.55], [x + w + 4, y]], '#080c26');
+      c.fillStyle = '#ffd36b'; c.fillRect(x + w * 0.2, y + h * 0.25, w * 0.22, h * 0.22); if (w > 30) c.fillRect(x + w * 0.58, y + h * 0.25, w * 0.22, h * 0.22);
+      if (i % 2 === 0) { c.fillStyle = '#ffb04a'; c.fillRect(x + w * 0.4, y + h * 0.62, w * 0.2, h * 0.38); }
+    });
+    dgPoly(c, [[0, 250], [288, 244], [288, 288], [0, 288]], '#070b22');
+    [[12, 232], [116, 238], [176, 234], [274, 238]].forEach(([x, y]) => { dgPoly(c, [[x, y - 34], [x + 12, y], [x - 12, y]], '#0a1636'); dgPoly(c, [[x, y - 22], [x + 15, y + 10], [x - 15, y + 10]], '#0a1636'); });
+  },
+  function (c) {   // 우주 로켓
+    c.fillStyle = rgr(c, 200, 70, 10, 330, [[0, '#3a1470'], [0.5, '#0e0a30'], [1, '#03030f']]); c.fillRect(0, 0, 288, 288);
+    dgStars(c, 90, 5, 288, 1);
+    c.save(); c.translate(84, 92); c.rotate(-0.35); c.strokeStyle = 'rgba(255,220,170,.5)'; c.lineWidth = 7; c.beginPath(); c.ellipse(0, 0, 74, 18, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
+    circ(c, 84, 92, 46); c.fillStyle = lgr(c, 50, 50, 120, 140, [[0, '#ffcf7a'], [0.6, '#e8743f'], [1, '#7a2a3c']]); c.fill();
+    c.save(); c.translate(84, 92); c.rotate(-0.35); c.strokeStyle = 'rgba(255,230,190,.92)'; c.lineWidth = 7; c.beginPath(); c.ellipse(0, 0, 74, 18, 0, 0, Math.PI); c.stroke(); c.restore();
+    circ(c, 246, 40, 12); c.fillStyle = '#8fa6ff'; c.fill(); circ(c, 250, 37, 10); c.fillStyle = '#0e0a30'; c.fill();
+    c.save(); c.translate(196, 170); c.rotate(0.55);
+    c.fillStyle = lgr(c, 0, 40, 0, 110, [[0, '#fff6b0'], [0.4, '#ff9a3c'], [1, 'rgba(255,60,60,0)']]); c.beginPath(); c.moveTo(-13, 40); c.quadraticCurveTo(0, 125, 13, 40); c.fill();
+    dgPoly(c, [[-18, 5], [-44, 52], [-18, 38]], '#d8344e'); dgPoly(c, [[18, 5], [44, 52], [18, 38]], '#d8344e');
+    c.beginPath(); c.moveTo(0, -72); c.bezierCurveTo(30, -42, 24, 20, 18, 42); c.lineTo(-18, 42); c.bezierCurveTo(-24, 20, -30, -42, 0, -72); c.fillStyle = lgr(c, -24, 0, 24, 0, [[0, '#cfd8f0'], [0.5, '#ffffff'], [1, '#a9b6da']]); c.fill();
+    c.beginPath(); c.moveTo(0, -72); c.bezierCurveTo(14, -58, 20, -46, 21, -38); c.lineTo(-21, -38); c.bezierCurveTo(-20, -46, -14, -58, 0, -72); c.fillStyle = '#d8344e'; c.fill();
+    circ(c, 0, -8, 12); c.fillStyle = '#173a73'; c.fill(); circ(c, 0, -8, 12); c.lineWidth = 3; c.strokeStyle = '#8fb6ff'; c.stroke(); circ(c, -4, -12, 3.5); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill();
+    c.fillStyle = '#d8344e'; c.fillRect(-18, 34, 36, 8); c.restore();
+  },
+  function (c) {   // 바다의 고래
+    c.fillStyle = lgr(c, 0, 0, 0, 288, [[0, '#27a6d8'], [0.5, '#0b5d96'], [1, '#031c3a']]); c.fillRect(0, 0, 288, 288);
+    c.save(); c.globalAlpha = 0.16; [[40, 30], [110, 24], [190, 34], [250, 18]].forEach(([x, w]) => { dgPoly(c, [[x, 0], [x + w, 0], [x + w * 2.6, 288], [x - w * 0.6, 288]], '#e8fbff'); }); c.restore();
+    dgPoly(c, [[0, 262], [50, 250], [110, 266], [190, 252], [288, 264], [288, 288], [0, 288]], '#04203b');
+    c.strokeStyle = '#0c6a62'; c.lineWidth = 5; c.lineCap = 'round'; [[28, 270], [44, 272], [236, 268], [254, 270]].forEach(([x, y], i) => { c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - 10, y - 24, x + 10, y - 44, x - 2, y - 66 - i * 4); c.stroke(); });
+    c.save(); c.translate(124, 142); c.rotate(-0.1);
+    c.beginPath(); c.moveTo(-112, 12); c.bezierCurveTo(-106, -56, 10, -74, 70, -22); c.lineTo(100, -30); c.bezierCurveTo(112, -48, 130, -58, 152, -52); c.bezierCurveTo(140, -40, 128, -28, 118, -14);
+    c.bezierCurveTo(130, -6, 142, 6, 156, 6); c.bezierCurveTo(134, 22, 112, 20, 98, 8); c.bezierCurveTo(70, 42, -60, 80, -112, 12); c.closePath();
+    c.fillStyle = lgr(c, 0, -74, 0, 70, [[0, '#5b9be0'], [1, '#1d4b8f']]); c.fill();
+    c.beginPath(); c.moveTo(-102, 18); c.bezierCurveTo(-60, 56, 20, 54, 72, 10); c.bezierCurveTo(30, 36, -60, 40, -102, 18); c.fillStyle = 'rgba(214,238,255,.88)'; c.fill();
+    c.beginPath(); c.moveTo(-30, 20); c.quadraticCurveTo(-8, 56, 26, 52); c.quadraticCurveTo(10, 30, -30, 20); c.fillStyle = '#2f6db8'; c.fill();
+    circ(c, -80, -2, 5); c.fillStyle = '#0b1a33'; c.fill(); circ(c, -81.5, -3.6, 1.6); c.fillStyle = '#fff'; c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(220,245,255,.7)'; c.lineWidth = 1.5; [[40, 90, 6], [52, 70, 4], [232, 110, 7], [220, 84, 4], [248, 150, 5]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); });
+    c.fillStyle = '#ffb347'; [[220, 200], [236, 210], [226, 220]].forEach(([x, y]) => { dgPoly(c, [[x, y], [x + 10, y - 4], [x + 10, y + 4]], '#ffb347'); dgPoly(c, [[x + 9, y], [x + 15, y - 4], [x + 15, y + 4]], '#ff8f3a'); });
+  },
+  function (c) {   // 밤하늘 불꽃놀이
+    c.fillStyle = lgr(c, 0, 0, 0, 288, [[0, '#07041a'], [1, '#2a0f4f']]); c.fillRect(0, 0, 288, 288);
+    dgStars(c, 40, 8, 150, 0.7);
+    const burst = (x, y, R, col, n) => {
+      c.save(); c.translate(x, y); c.fillStyle = rgr(c, 0, 0, 2, R * 1.4, [[0, col.replace('X', '.5')], [1, col.replace('X', '0')]]); c.fillRect(-R * 1.5, -R * 1.5, R * 3, R * 3);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        for (let k = 1; k <= 3; k++) { const q = R * (0.45 + k * 0.18); c.fillStyle = col.replace('X', '1'); circ(c, ca * q, sa * q, 2.6 - 0.5 * k); c.fill(); }
+        c.strokeStyle = col.replace('X', '.7'); c.lineWidth = 1.6; c.beginPath(); c.moveTo(ca * R * 0.3, sa * R * 0.3); c.lineTo(ca * R * 0.62, sa * R * 0.62); c.stroke();
+      }
+      c.restore();
+    };
+    burst(96, 92, 62, 'rgba(255,200,80,X)', 20); burst(212, 66, 44, 'rgba(255,90,170,X)', 16); burst(196, 150, 36, 'rgba(90,220,255,X)', 14);
+    dgPoly(c, [[0, 262], [288, 262], [288, 288], [0, 288]], '#0a0820');
+    [[0, 30, 210], [22, 24, 226], [48, 34, 200], [84, 22, 232], [108, 30, 216], [140, 26, 236], [164, 36, 206], [198, 24, 228], [224, 30, 214], [252, 36, 224]].forEach(([x, w, y], i) => {
+      c.fillStyle = '#0c0a26'; c.fillRect(x, y + 20, w, 270 - y);
+      for (let wy = y + 28; wy < 256; wy += 12) for (let wx = x + 5; wx < x + w - 5; wx += 9) { if (mHash(i * 50 + wx + wy) > 0.45) { c.fillStyle = mHash(wx * 3 + wy) > 0.5 ? '#ffd36b' : '#ff9a52'; c.fillRect(wx, wy, 4, 6); } }
+    });
+  },
+  function (c) {   // 오로라 숲
+    c.fillStyle = lgr(c, 0, 0, 0, 288, [[0, '#020816'], [0.6, '#0a2a3c'], [1, '#10463f']]); c.fillRect(0, 0, 288, 288);
+    dgStars(c, 80, 11, 190, 1);
+    [['#3dffa3', 60, 0.55], ['#8a6bff', 92, 0.4], ['#35e0ff', 120, 0.3]].forEach(([col, y, a], i) => {
+      c.save(); c.globalAlpha = a; c.fillStyle = lgr(c, 0, y - 40, 0, y + 100, [[0, 'rgba(0,0,0,0)'], [0.4, col], [1, 'rgba(0,0,0,0)']]);
+      c.beginPath(); c.moveTo(0, y + 30); for (let x = 0; x <= 288; x += 8) c.lineTo(x, y + Math.sin(x * 0.035 + i * 1.7) * 26 + Math.sin(x * 0.09 + i) * 8); c.lineTo(288, y + 130); c.lineTo(0, y + 130); c.closePath(); c.fill(); c.restore();
+    });
+    dgPoly(c, [[0, 232], [80, 216], [160, 228], [230, 214], [288, 224], [288, 288], [0, 288]], '#cfe7ee'); dgPoly(c, [[0, 252], [100, 240], [190, 250], [288, 238], [288, 288], [0, 288]], '#a9cbd8');
+    const pine = (x, y, s, col) => { c.fillStyle = '#2a1a14'; c.fillRect(x - s * 0.1, y - s * 0.2, s * 0.2, s * 0.3); [[2.0, 1.2, 0.5], [1.5, 0.6, 0.7], [1.0, 0, 0.9]].forEach(([ap, bs, hw]) => dgPoly(c, [[x, y - s * ap], [x + s * hw, y - s * bs], [x - s * hw, y - s * bs]], col)); };
+    [[24, 250, 34], [64, 258, 26], [226, 248, 38], [262, 258, 28], [190, 262, 22]].forEach(([x, y, s], i) => pine(x, y, s, i % 2 ? '#0a3a30' : '#06241f'));
+  },
+  function (c) {   // 등대가 있는 절벽
+    c.fillStyle = lgr(c, 0, 0, 0, 288, [[0, '#3a1f6b'], [0.5, '#e0587a'], [0.78, '#ffb36b'], [1, '#ffd9a0']]); c.fillRect(0, 0, 288, 288);
+    dgStars(c, 30, 14, 90, 0.6); circ(c, 64, 142, 22); c.fillStyle = '#fff3d2'; c.fill();
+    c.fillStyle = lgr(c, 0, 170, 0, 288, [[0, '#b4527a'], [1, '#2a1a4a']]); c.fillRect(0, 170, 288, 118);
+    c.strokeStyle = 'rgba(255,230,190,.35)'; c.lineWidth = 2; for (let i = 0; i < 8; i++) { const y = 182 + i * 13; c.beginPath(); for (let x = 0; x <= 288; x += 6) c.lineTo(x, y + Math.sin(x * 0.06 + i) * 2.2); c.stroke(); }
+    c.save(); c.globalAlpha = 0.35; dgPoly(c, [[216, 102], [288, 50], [288, 130]], '#ffebaa'); dgPoly(c, [[216, 102], [0, 76], [0, 136]], '#ffebaa'); c.restore();
+    dgPoly(c, [[150, 288], [160, 214], [185, 190], [235, 186], [262, 206], [288, 200], [288, 288]], '#1a1030'); dgPoly(c, [[170, 288], [182, 236], [210, 222], [250, 228], [288, 236], [288, 288]], '#251640');
+    dgPoly(c, [[205, 192], [229, 192], [223, 120], [211, 120]], '#f4efe8'); dgPoly(c, [[207.5, 176], [226.5, 176], [225.5, 160], [208.5, 160]], '#d9435c'); dgPoly(c, [[210, 150], [224, 150], [223, 138], [211, 138]], '#d9435c');
+    c.fillStyle = '#2a2a44'; c.fillRect(207, 114, 18, 7); c.fillStyle = '#ffe9a6'; c.fillRect(210, 104, 12, 11); dgPoly(c, [[207, 104], [225, 104], [216, 90]], '#d9435c');
+    c.fillStyle = rgr(c, 216, 109, 2, 36, [[0, 'rgba(255,236,170,.85)'], [1, 'rgba(255,236,170,0)']]); c.fillRect(176, 70, 80, 80);
+    c.strokeStyle = '#2a1040'; c.lineWidth = 2; c.lineCap = 'round'; [[90, 70, 1], [112, 86, 0.8], [70, 94, 0.7]].forEach(([x, y, s]) => { c.beginPath(); c.moveTo(x - 8 * s, y); c.quadraticCurveTo(x - 4 * s, y - 6 * s, x, y); c.quadraticCurveTo(x + 4 * s, y - 6 * s, x + 8 * s, y); c.stroke(); });
+  },
+  function (c) {   // 여우 (면을 나눈 그림)
+    c.fillStyle = lgr(c, 0, 0, 288, 288, [[0, '#0d3b66'], [1, '#1f8a8a']]); c.fillRect(0, 0, 288, 288);
+    circ(c, 144, 150, 120); c.fillStyle = 'rgba(255,255,255,.08)'; c.fill();
+    const mir = (pts, col, dim) => { dgPoly(c, pts, col); dgPoly(c, pts.map(([x, y]) => [288 - x, y]), col); if (dim) dgPoly(c, pts.map(([x, y]) => [288 - x, y]), 'rgba(40,10,30,.10)'); };
+    mir([[62, 30], [112, 92], [58, 112]], '#d9622b', true); mir([[62, 30], [88, 88], [58, 112]], '#f08a44', true); mir([[70, 58], [96, 90], [66, 104]], '#3b2430', true);
+    mir([[144, 86], [112, 92], [128, 152], [144, 148]], '#f59a52', true); mir([[112, 92], [58, 112], [78, 160], [128, 152]], '#e2702f', true); mir([[58, 112], [42, 170], [78, 160]], '#c85a24', true);
+    mir([[78, 160], [42, 170], [96, 216], [132, 198]], '#fff4e6', true); mir([[78, 160], [132, 198], [128, 152]], '#f1dcc2', true);
+    mir([[132, 198], [96, 216], [144, 256], [144, 234]], '#f7ece0', true); mir([[128, 152], [132, 198], [144, 234], [144, 148]], '#fff9f0', true);
+    mir([[42, 170], [22, 180], [40, 194]], '#ffffff', true);
+    dgPoly(c, [[128, 226], [160, 226], [144, 246]], '#2b1a28');
+    mir([[86, 142], [118, 148], [102, 160]], '#2b1a28', false); circ(c, 106, 150, 2.4); c.fillStyle = '#fff'; c.fill(); circ(c, 182, 150, 2.4); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.2; [[70, 196, 36, 192], [74, 204, 40, 206], [218, 196, 252, 192], [214, 204, 248, 206]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); });
+  }
+];
+let D = null, DG = null;
+const dgPicCache = [];
+function dgPicCanvas(i) { if (!dgPicCache[i]) { const cv = document.createElement('canvas'); cv.width = cv.height = DG_BOARD; DIG_PICS[i](cv.getContext('2d')); dgPicCache[i] = cv; } return dgPicCache[i]; }
+function dgCoverCanvas() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = DG_BOARD; const c = cv.getContext('2d');
+  c.fillStyle = lgr(c, 0, 0, 288, 288, [[0, '#8e90ad'], [0.5, '#6d6f92'], [1, '#53557a']]); c.fillRect(0, 0, 288, 288);
+  for (let i = 0; i < 380; i++) { const x = mHash(i) * 288, y = mHash(i + 500) * 288, r = 1 + mHash(i + 900) * 3; c.fillStyle = mHash(i + 40) > 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(20,20,50,.14)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.setLineDash([8, 6]);
+  for (let k = 1; k < 3; k++) { c.beginPath(); c.moveTo(k * 96, 0); c.lineTo(k * 96, 288); c.moveTo(0, k * 96); c.lineTo(288, k * 96); c.stroke(); } c.setLineDash([]);
+  c.font = '800 54px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.22)'; for (let t = 0; t < 9; t++) c.fillText('?', (t % 3) * 96 + 48, Math.floor(t / 3) * 96 + 50);
+  return cv;
+}
+function dgMake(i) {
+  const cover = dgCoverCanvas();
+  return { i, pic: dgPicCanvas(i), cover, cc: cover.getContext('2d'), grid: new Uint8Array(DG_GN * DG_GN), tcnt: new Array(9).fill(0), tdone: new Array(9).fill(false), flash: new Array(9).fill(0), nDone: 0,
+    x: DG_OX + 26, y: DG_OY + 26, vx: 0, vy: 0, t: 0, fx: [], trail: [], scrapeCd: 0, ev: [], done: false };
+}
+function dgStamp(d, x, y) {
+  const bx = x - DG_OX, by = y - DG_OY, cc = d.cc;
+  cc.globalCompositeOperation = 'destination-out'; cc.beginPath(); cc.arc(bx, by, DG_BRUSH, 0, 7); cc.fill(); cc.globalCompositeOperation = 'source-over';
+  const r = DG_BRUSH * 0.9, c0 = Math.max(0, Math.floor((bx - r) / DG_CELL)), c1 = Math.min(DG_GN - 1, Math.floor((bx + r) / DG_CELL)), r0 = Math.max(0, Math.floor((by - r) / DG_CELL)), r1 = Math.min(DG_GN - 1, Math.floor((by + r) / DG_CELL));
+  let n = 0;
+  for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+    const idx = cy * DG_GN + cx; if (d.grid[idx]) continue;
+    if (Math.hypot((cx + 0.5) * DG_CELL - bx, (cy + 0.5) * DG_CELL - by) <= r) { d.grid[idx] = 1; d.tcnt[Math.floor(cy / 12) * 3 + Math.floor(cx / 12)]++; n++; }
+  }
+  return n;
+}
+function dgStep(d, dt, inp) {
+  d.t += dt; d.scrapeCd -= dt;
+  for (const f of d.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 240 * dt; f.life -= dt; } d.fx = d.fx.filter((f) => f.life > 0);
+  for (let i = 0; i < 9; i++) d.flash[i] = Math.max(0, d.flash[i] - dt * 2.2);
+  for (const p of d.trail) p.life -= dt; d.trail = d.trail.filter((p) => p.life > 0);
+  if (d.done) return;
+  const lo = DG_OX + DG_R, hiE = DG_OX + DG_BOARD - DG_R, lo2 = DG_OY + DG_R, hi2 = DG_OY + DG_BOARD - DG_R, ax = DG_ACC * inp.x, ay = DG_ACC * inp.y, sub = 3, h = dt / sub; let nc = 0;
+  for (let k = 0; k < sub; k++) {
+    d.vx += ax * h - d.vx * DG_FR * h; d.vy += ay * h - d.vy * DG_FR * h;
+    const sp = Math.hypot(d.vx, d.vy); if (sp > DG_VMAX) { d.vx *= DG_VMAX / sp; d.vy *= DG_VMAX / sp; }
+    const ox = d.x, oy = d.y; d.x += d.vx * h; d.y += d.vy * h;
+    if (d.x < lo) { d.x = lo; if (d.vx < -60) d.ev.push('plink'); d.vx = -d.vx * 0.4; } else if (d.x > hiE) { d.x = hiE; if (d.vx > 60) d.ev.push('plink'); d.vx = -d.vx * 0.4; }
+    if (d.y < lo2) { d.y = lo2; if (d.vy < -60) d.ev.push('plink'); d.vy = -d.vy * 0.4; } else if (d.y > hi2) { d.y = hi2; if (d.vy > 60) d.ev.push('plink'); d.vy = -d.vy * 0.4; }
+    const dist = Math.hypot(d.x - ox, d.y - oy), steps = Math.max(1, Math.ceil(dist / 5));
+    for (let s = 1; s <= steps; s++) nc += dgStamp(d, ox + (d.x - ox) * s / steps, oy + (d.y - oy) * s / steps);
+  }
+  if (nc > 0) {
+    if (d.scrapeCd <= 0) { d.ev.push('scrape'); d.scrapeCd = 0.14; }
+    if (Math.random() < 0.5) d.fx.push({ x: d.x + rnd(-8, 8), y: d.y + rnd(-8, 8), vx: rnd(-40, 40), vy: rnd(-70, -20), life: rnd(0.25, 0.5), c: Math.random() < 0.5 ? '#d8d9f0' : '#9496b8', r: rnd(1.2, 2.6) });
+  }
+  const sp2 = Math.hypot(d.vx, d.vy); if (sp2 > 40) d.trail.push({ x: d.x, y: d.y, life: 0.25 });
+  for (let t = 0; t < 9; t++) {
+    if (d.tdone[t] || d.tcnt[t] < 144 * DG_TILE_OK) continue;
+    d.tdone[t] = true; d.nDone++; d.flash[t] = 1; const tx = t % 3, ty = Math.floor(t / 3);
+    d.cc.clearRect(tx * 96 - 1, ty * 96 - 1, 98, 98); d.ev.push('tile');
+    for (let i = 0; i < 16; i++) { const a = Math.random() * 7; d.fx.push({ x: DG_OX + tx * 96 + 48, y: DG_OY + ty * 96 + 48, vx: Math.cos(a) * rnd(40, 150), vy: Math.sin(a) * rnd(40, 150) - 40, life: rnd(0.4, 0.9), c: ['#ffd36b', '#fff', '#8fe9ff', '#ff9ad5'][i % 4], r: rnd(1.5, 3) }); }
+  }
+  if (d.nDone >= 9) { d.done = true; d.cc.clearRect(0, 0, 288, 288); d.ev.push('all'); for (let i = 0; i < 60; i++) { const a = Math.random() * 7; d.fx.push({ x: 180, y: 180, vx: Math.cos(a) * rnd(60, 300), vy: Math.sin(a) * rnd(60, 300) - 60, life: rnd(0.6, 1.4), c: ['#ffd36b', '#ff7a59', '#ff5f7e', '#7cc4ff', '#34d8a0', '#fff'][i % 6], r: rnd(2, 4) }); } }
+}
+function dgRender() {
+  const cv = $('cv'), c = cv.getContext('2d'); c.setTransform(cvScale, 0, 0, cvScale, 0, 0); c.clearRect(0, 0, LOGIC, LOGIC);
+  if (!D) return; const d = D.s;
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); rr(c, DG_OX - 12, DG_OY - 6, DG_BOARD + 24, DG_BOARD + 24, 22); c.fill();
+  c.fillStyle = '#2a2a4a'; c.beginPath(); rr(c, DG_OX - 12, DG_OY - 12, DG_BOARD + 24, DG_BOARD + 24, 22); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.3)'; c.stroke();
+  c.save(); c.beginPath(); rr(c, DG_OX, DG_OY, DG_BOARD, DG_BOARD, 12); c.clip();
+  c.drawImage(d.pic, DG_OX, DG_OY); c.drawImage(d.cover, DG_OX, DG_OY);
+  for (let t = 0; t < 9; t++) if (d.flash[t] > 0) { c.fillStyle = 'rgba(255,255,255,' + (d.flash[t] * 0.6).toFixed(3) + ')'; c.fillRect(DG_OX + (t % 3) * 96, DG_OY + Math.floor(t / 3) * 96, 96, 96); }
+  if (d.done) { const k = clamp((D.doneT - 0.1) / 0.9, 0, 1), x = DG_OX - 80 + k * (DG_BOARD + 160); c.save(); c.globalAlpha = 0.5 * (1 - Math.abs(k - 0.5) * 1.2); c.fillStyle = lgr(c, x - 60, 0, x + 60, 0, [[0, 'rgba(255,255,255,0)'], [0.5, '#ffffff'], [1, 'rgba(255,255,255,0)']]); c.fillRect(x - 60, DG_OY, 120, DG_BOARD); c.restore(); }
+  c.restore();
+  for (const p of d.trail) { c.globalAlpha = clamp(p.life / 0.25, 0, 1) * 0.3; circ(c, p.x, p.y, DG_R * 0.7); c.fillStyle = '#cfe0ff'; c.fill(); } c.globalAlpha = 1;
+  if (!d.done) mMarble(c, d.x, d.y, DG_R, 1);
+  for (const f of d.fx) { c.globalAlpha = clamp(f.life * 1.6, 0, 1); c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); } c.globalAlpha = 1;
+}
+function dgHud() {
+  if (!D) return; const d = D.s;
+  $('hTime').textContent = fmtTime(d.t); $('hTime').style.color = d.t > DG_PAR2 ? '#ffd699' : '#fff';
+  const tot = d.tcnt.reduce((a, v, i) => a + (d.tdone[i] ? 1 : Math.min(1, v / (144 * DG_TILE_OK))), 0) / 9;
+  const st = `<span>🧩 ${d.nDone}/9칸</span><div class="gauge"><i style="width:${Math.round(tot * 100)}%"></i></div>`;
+  if (st !== hudCache) { hudCache = st; $('hStat').innerHTML = st; }
+}
+const dgUnlocked = (i) => i <= 0 || (hi.dig.stars[i - 1] || 0) > 0;
+function renderDigMap() {
+  S = 'DMAP'; DG = null; D = null; AG = null; show('pgMap'); $('pgPlay').style.background = ''; BGM.play('swing'); BGM.tension = 0; BGM.hold = false;
+  let total = 0, next = -1; for (let i = 0; i < DIG_PICS.length; i++) { total += hi.dig.stars[i] || 0; if (next < 0 && !(hi.dig.stars[i] > 0)) next = i; }
+  const b = DIG_PICS.map((p, i) => { const n = hi.dig.stars[i] || 0, open = dgUnlocked(i), seen = n > 0;
+    return `<button class="${open ? '' : 'lock'} ${i === next ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="dlevel" data-i="${i}" aria-label="그림 ${i + 1}"><canvas width="120" height="120" data-thumb="${seen ? 'pic' + i : 'picq'}"></canvas><span class="nm">${seen ? DIG_NAMES[i] : '???'}</span><span class="st">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span></button>`; }).join('');
+  $('pgMap').innerHTML = `<h2 class="sticker" style="font-size:32px;margin-bottom:2px">그림 발굴</h2>
+    <p class="small" style="margin:2px 0 0">⭐ ${total}/${DIG_PICS.length * 3} · 구슬로 덮개를 벗기고 숨은 그림을 찾아요</p><div class="pgrid">${b}</div>
+    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 나르기 놀이</button></div>`;
+  paintThumbs();
+}
+function startDig(i, quick) {
+  if (!dgUnlocked(i)) { toast('앞 그림을 먼저 찾아 보세요'); return; }
+  DG = { i }; sensWork = DIFF[cfg.diff]; Snd.init(); Snd.p('tap');
+  if (quick && (IS_DESKTOP || Input.attached)) { show('pgReady'); beginCal(); return; }
+  S = 'READY'; show('pgReady');
+  $('pgReady').innerHTML = `<canvas class="thumb-lg" width="240" height="240" data-thumb="picq"></canvas>
+    <h2 class="sticker" style="font-size:30px">🖼 그림 ${i + 1}</h2><p class="small" style="margin:2px 0 0">무슨 그림일까요?</p>
+    <div class="card" style="margin-top:12px"><ol class="steps"><li>폰을 기울여 구슬을 굴려요</li><li>구슬이 지나간 곳의 덮개가 벗겨져요</li><li>9칸을 모두 벗기면 그림이 나타나요</li></ol>
+      <p class="small" style="margin:8px 0 0">⭐ 그림 완성 · ⭐⭐ <b>${DG_PAR2}초</b> 안에 · ⭐⭐⭐ <b>${DG_PAR3}초</b> 안에<br>한 칸을 80%쯤 벗기면 그 칸이 저절로 열려요.</p></div>
+    <div class="row"><button class="btn green" data-act="beginCal" style="min-width:240px">${IS_DESKTOP ? '▶ 시작 (PC: 방향키)' : '📡 센서 켜고 시작'}</button><button class="btn gray sm" data-act="back">← 그림 목록</button></div>`;
+  paintThumbs();
+}
+function beginDigCount() {
+  S = 'DCOUNT'; show('pgPlay'); Snd.init();
+  D = { i: DG.i, s: dgMake(DG.i), cnt: DG_COUNT_SEC, lastCnt: 4, vt: 0, doneT: 0 };
+  Input.resetPad(); Input.jolt = 0; $('pad').classList.toggle('on', Input.mode === 'pad');
+  $('countOv').hidden = false; $('fallOv').hidden = true; $('banner').hidden = true; $('acts').style.display = 'none'; $('pgPlay').style.background = 'linear-gradient(#10142e, #2b2358)';
+  $('hud').innerHTML = `<div class="box"><span>🖼 그림 ${DG.i + 1}</span><span style="font-size:14px;font-weight:700">???</span></div><div class="box big" id="hTime">0:00.0</div><div class="box" id="hStat"></div>`;
+  hudCache = ''; sizeCanvas(); requestWake(); BGM.play('ocean'); BGM.tension = 0; BGM.hold = false;
+}
+function digUpdate(dt) {
+  if (!D) return; D.vt += dt;
+  if (S === 'DCOUNT') {
+    D.cnt -= dt; const n = Math.ceil(D.cnt);
+    if (D.cnt > 0) { if (n !== D.lastCnt) { D.lastCnt = n; $('countOv').textContent = n; Snd.p('count'); } }
+    else { S = 'DPLAY'; $('countOv').textContent = '출발!'; Snd.p('go'); setTimeout(() => { if (S === 'DPLAY') $('countOv').hidden = true; }, 700); }
+    return;
+  }
+  const d = D.s;
+  if (S === 'DDONE') { dgStep(d, dt, { x: 0, y: 0 }); D.doneT += dt; if (!D.shown && D.doneT > 1.4) { D.shown = true; dgShowResult(); } return; }
+  if (S !== 'DPLAY') return;
+  dgStep(d, dt, readScaled());
+  for (const e of d.ev.splice(0)) {
+    if (e === 'tile') Snd.tone(mf(72 + [0, 2, 4, 5, 7, 9, 11, 12, 14][clamp(d.nDone - 1, 0, 8)]), 0.26, 'triangle', 0.16, 0, 0);
+    else if (e === 'all') Snd.p('fan'); else Snd.p(e);
+  }
+  if (d.done) dgFinish();
+}
+function dgFinish() {
+  const d = D.s, t = d.t, st = 1 + (t <= DG_PAR2 ? 1 : 0) + (t <= DG_PAR3 ? 1 : 0), i = d.i;
+  const prevStars = hi.dig.stars[i] || 0, prevBest = hi.dig.best[i];
+  D.result = { st, t, newBest: !prevBest || t < prevBest, first: prevStars === 0 };
+  if (t >= 4) { hi.dig.stars[i] = Math.max(prevStars, st); if (D.result.newBest) hi.dig.best[i] = Math.round(t * 10) / 10; store.set(KEY_HI, hi); }
+  S = 'DDONE'; D.doneT = 0; D.shown = false; releaseWake();
+  try { navigator.vibrate && navigator.vibrate([40, 30, 80]); } catch (x) { /* 무시 */ }
+}
+function dgShowResult() {
+  const r = D.result, i = D.i, last = i >= DIG_PICS.length - 1;
+  $('over').hidden = false;
+  $('over').innerHTML = `<h2>🎉 ${DIG_NAMES[i]}!</h2><canvas class="thumb-lg" style="width:190px;height:190px;border-radius:16px" width="240" height="240" data-thumb="pic${i}"></canvas>
+    <div style="font-size:50px;letter-spacing:6px;color:#ffd36b;line-height:1">${'★'.repeat(r.st)}<span style="color:rgba(255,255,255,.25)">${'★'.repeat(3 - r.st)}</span></div>
+    <p>⏱ ${fmtTime(r.t)}${r.newBest && !r.first ? ' · 최고 기록!' : ''}</p><p class="small" style="margin:0">⭐⭐ ${DG_PAR2}초 ${r.t <= DG_PAR2 ? '✔' : '✘'} · ⭐⭐⭐ ${DG_PAR3}초 ${r.t <= DG_PAR3 ? '✔' : '✘'}</p>
+    ${last ? '<p>🏆 모든 그림을 찾았어요!</p>' : '<button class="btn green" data-act="dnext">▶ 다음 그림</button>'}<button class="btn yellow" data-act="dagain">🔁 다시 (별 더 모으기)</button><button class="btn gray" data-act="goDig">🖼 그림 목록</button>`;
+  paintThumbs();
+}
+function pauseDig() { if (S !== 'DPLAY') return; S = 'DPAUSED'; BGM.duck(true); $('over').hidden = false; $('over').innerHTML = '<h2>⏸ 잠깐 멈춤</h2><button class="btn green" data-act="dresume">▶ 계속하기</button><button class="btn gray" data-act="goDig">🖼 그림 목록</button>'; }
+function resumeDig() { if (S !== 'DPAUSED') return; BGM.duck(false); $('over').hidden = true; S = 'DPLAY'; Snd.init(); requestWake(); }
+function drawDigThumb(c) {
+  c.fillStyle = '#2a2a4a'; c.beginPath(); rr(c, 40, 40, 280, 280, 40); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke();
+  c.save(); c.beginPath(); rr(c, 52, 52, 256, 256, 28); c.clip(); c.translate(52, 52); c.scale(256 / 288, 256 / 288); c.drawImage(dgPicCanvas(0), 0, 0);
+  c.fillStyle = lgr(c, 0, 0, 288, 288, [[0, '#8e90ad'], [1, '#53557a']]); [1, 2, 3, 5, 7, 8].forEach((t) => c.fillRect((t % 3) * 96, Math.floor(t / 3) * 96, 96, 96));
+  c.font = '800 54px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.35)'; [1, 2, 3, 5, 7, 8].forEach((t) => c.fillText('?', (t % 3) * 96 + 48, Math.floor(t / 3) * 96 + 50));
+  c.restore(); mMarble(c, 150, 150, 26, 1);
+}
+
+// ===== 조준 놀이 (시리즈 4): 폰을 기울여 조준점을 맞추고 쏜다 (양궁·다트) =====
+const AIM_RING = [11, 24, 40, 58, 78], AIM_PTS = [10, 8, 6, 4, 2], AIM_RANGE = 130, AIM_COUNT_SEC = 2, AIM_STAR = [20, 35, 44], AIM_SHOTS = 5, AIM_FLY = 0.2, AIM_HIT = 0.95;
+const AIM_STAGES = [
+  { name: '양궁 연습장', emoji: '🏹', th: 0, f: 1.1, mov: 0, wob: 0, tip: '과녁이 가만히 있어요. 조준점을 가운데에 맞춰 쏴요!' },
+  { name: '바람 부는 언덕', emoji: '🌬', th: 0, f: 1.0, mov: 0.45, wob: 1.5, tip: '과녁이 천천히 움직여요. 때를 맞춰 쏴요.' },
+  { name: '다트 바', emoji: '🎯', th: 1, f: 1.05, mov: 0, wob: 2.5, tip: '손이 살짝 흔들려요. 숨을 참고 쏴요!' },
+  { name: '춤추는 과녁', emoji: '💃', th: 1, f: 0.95, mov: 0.8, wob: 2.5, tip: '과녁이 빠르게 오가요.' },
+  { name: '우주 사격장', emoji: '🚀', th: 2, f: 0.9, mov: 0.7, wob: 3.5, tip: '작은 과녁이 둥둥 떠다녀요.' },
+  { name: '별똥 챔피언', emoji: '🏆', th: 2, f: 0.75, mov: 1.1, wob: 4, tip: '가장 작고 가장 빨라요!' }
+];
+const AIM_TH = [
+  { page: 'linear-gradient(#0f3d2a, #2f7a3a)', rings: ['#f4f4f4', '#2a2a2a', '#3a8fe0', '#e04646', '#ffd23f'], sky: ['#7ec8ff', '#d6f0ff'], ground: '#3d9a46' },
+  { page: 'linear-gradient(#2a1410, #5a2a1c)', rings: ['#e9dcb6', '#252525', '#e9dcb6', '#2fa85a', '#d63a3a'], wall: '#4a2a1c' },
+  { page: 'linear-gradient(#04061a, #1a0f4a)', rings: ['#2a3a8a', '#4f46e5', '#8b5cf6', '#22d3ee', '#f472b6'] }
+];
+let A = null, AG = null;
+function aimNewTarget(a) {
+  const st = a.st; a.spawnT = 0; a.ph = Math.random() * 6;
+  if (st.mov > 0) { a.tx = 180; a.ty = 165; } else { let x, y, n = 0; do { x = 180 + rnd(-68, 68); y = 168 + rnd(-34, 34); n++; } while (n < 8 && Math.hypot(x - a.tx, y - a.ty) < 60); a.tx = x; a.ty = y; }
+}
+function aimMake(i) {
+  const st = AIM_STAGES[i], a = { i, st, t: 0, shot: 0, total: 0, scores: [], tx: 180, ty: 160, rx: 180, ry: 200, phase: 'aim', phT: 0, spawnT: 0, ph: 0, hit: null, fx: [], ev: [], done: false, doneT: 0 };
+  aimNewTarget(a); return a;
+}
+function aimRadii(a) { return AIM_RING.map((r) => r * a.st.f); }
+function aimPredict(a) { const d = Math.hypot(a.rx - a.tx, a.ry - a.ty), R = aimRadii(a); for (let k = 0; k < 5; k++) if (d <= R[k]) return AIM_PTS[k]; return 0; }
+function aimStep(a, dt, inp) {
+  a.t += dt; a.spawnT += dt;
+  for (const f of a.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 240 * dt; f.life -= dt; } a.fx = a.fx.filter((f) => f.life > 0);
+  const st = a.st;
+  if (st.mov > 0) { a.tx = 180 + 72 * Math.sin(a.t * 0.9 * st.mov + a.ph); a.ty = 168 + 38 * Math.sin(a.t * 1.25 * st.mov + a.ph * 1.7); }
+  const w = st.wob, gx = 180 + inp.x * AIM_RANGE + Math.sin(a.t * 2.3) * w + Math.sin(a.t * 5.1 + 1) * w * 0.4, gy = 190 + inp.y * AIM_RANGE + Math.cos(a.t * 1.9) * w + Math.cos(a.t * 4.3 + 2) * w * 0.4;
+  a.rx += (clamp(gx, 22, 338) - a.rx) * 0.35; a.ry += (clamp(gy, 22, 330) - a.ry) * 0.35;
+  if (a.phase === 'fly') {
+    a.phT += dt;
+    if (a.phT >= AIM_FLY) {
+      const s = a.sh, d = Math.hypot(s.x - a.tx, s.y - a.ty), R = aimRadii(a); let pts = 0; for (let k = 0; k < 5; k++) if (d <= R[k]) { pts = AIM_PTS[k]; break; }
+      a.hit = { x: s.x, y: s.y, tx: a.tx, ty: a.ty, pts }; a.scores.push(pts); a.total += pts; a.phase = 'hit'; a.phT = 0; a.ev.push(pts === 10 ? 'bull' : pts > 0 ? 'thunk' : 'miss');
+      const col = pts === 10 ? '#ffd36b' : pts >= 6 ? '#8fe9ff' : '#ffffff'; for (let i = 0; i < (pts === 10 ? 36 : 12); i++) { const an = Math.random() * 7; a.fx.push({ x: s.x, y: s.y, vx: Math.cos(an) * rnd(30, pts === 10 ? 230 : 120), vy: Math.sin(an) * rnd(30, pts === 10 ? 230 : 120) - 30, life: rnd(0.3, 0.8), c: pts === 10 ? ['#ffd36b', '#fff', '#ff7a59'][i % 3] : col, r: rnd(1.4, 3) }); }
+    }
+  } else if (a.phase === 'hit' && !a.done) {
+    a.phT += dt;
+    if (a.phT >= AIM_HIT) {
+      a.shot++;
+      if (a.shot >= AIM_SHOTS) { a.done = true; } else { a.phase = 'aim'; a.hit = null; aimNewTarget(a); }
+    }
+  }
+}
+function aimShoot() {
+  if (S !== 'APLAY' || !A) return; const a = A.s; if (a.phase !== 'aim' || a.spawnT < 0.35) return;
+  a.phase = 'fly'; a.phT = 0; a.sh = { x: a.rx, y: a.ry }; a.ev.push('shot');
+}
+function aimTarget(c, a, x, y, t) {
+  const th = AIM_TH[a.st.th], R = aimRadii(a);
+  if (a.st.th === 2) { c.save(); c.shadowColor = '#7a86ff'; c.shadowBlur = 18; circ(c, x, y, R[4]); c.fillStyle = 'rgba(40,40,120,.5)'; c.fill(); c.restore(); }
+  c.fillStyle = 'rgba(0,0,0,.3)'; circ(c, x + 3, y + 5, R[4]); c.fill();
+  for (let k = 4; k >= 0; k--) { circ(c, x, y, R[k]); c.fillStyle = th.rings[4 - k]; c.fill(); c.lineWidth = 1.2; c.strokeStyle = a.st.th === 2 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; c.stroke(); }
+  if (a.st.th === 1) { c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; for (let i = 0; i < 20; i++) { const an = i / 20 * Math.PI * 2; c.beginPath(); c.moveTo(x + Math.cos(an) * R[1], y + Math.sin(an) * R[1]); c.lineTo(x + Math.cos(an) * R[4], y + Math.sin(an) * R[4]); c.stroke(); } }
+  const pul = 1 + Math.sin(t * 6) * 0.12; c.save(); c.globalAlpha = 0.9; c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([4, 4]); circ(c, x, y, (R[0] + 7) * pul); c.stroke(); c.restore();
+}
+function aimDart(c, x, y, ang, k) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.scale(k, k);
+  c.strokeStyle = '#d8dde8'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(34, 0); c.stroke();
+  c.fillStyle = '#e04646'; dgPoly(c, [[30, 0], [44, -8], [48, -8], [38, 0], [48, 8], [44, 8]], '#e04646'); c.restore();
+}
+function aimRender() {
+  const cv = $('cv'), c = cv.getContext('2d'); c.setTransform(cvScale, 0, 0, cvScale, 0, 0); c.clearRect(0, 0, LOGIC, LOGIC);
+  if (!A) return; const a = A.s, th = AIM_TH[a.st.th], t = a.t + A.vt;
+  c.save(); c.beginPath(); rr(c, 10, 10, 340, 340, 20); c.clip();
+  if (a.st.th === 0) { c.fillStyle = lgr(c, 0, 0, 0, 200, [[0, th.sky[0]], [1, th.sky[1]]]); c.fillRect(0, 0, 360, 360); dgPoly(c, [[0, 230], [90, 200], [200, 224], [290, 196], [360, 220], [360, 360], [0, 360]], '#58b05f'); c.fillStyle = th.ground; c.fillRect(0, 262, 360, 100); c.fillStyle = 'rgba(255,255,255,.7)'; [[70, 50, 26], [250, 70, 20]].forEach(([x, y, r]) => { circ(c, x, y, r); c.fill(); circ(c, x + r * 0.9, y + 4, r * 0.8); c.fill(); }); }
+  else if (a.st.th === 1) { c.fillStyle = th.wall; c.fillRect(0, 0, 360, 360); c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 2; for (let x = 0; x < 360; x += 28) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 360); c.stroke(); } c.fillStyle = rgr(c, 180, 150, 20, 260, [[0, 'rgba(255,220,160,.28)'], [1, 'rgba(255,220,160,0)']]); c.fillRect(0, 0, 360, 360); }
+  else { c.fillStyle = '#070a26'; c.fillRect(0, 0, 360, 360); for (let i = 0; i < 50; i++) { c.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * (0.8 + mHash(i) * 1.5) + i)); c.fillStyle = '#fff'; c.fillRect(mHash(i + 9) * 360, mHash(i + 40) * 360, 1.6, 1.6); } c.globalAlpha = 1; }
+  c.restore();
+  aimTarget(c, a, a.tx, a.ty, t);
+  if (a.phase === 'hit' && a.hit) { const h = a.hit; aimDart(c, h.x, h.y, -0.6, 1); }
+  else if (a.phase === 'fly') { const u = clamp(a.phT / AIM_FLY, 0, 1), s = a.sh, x = 180 + (s.x - 180) * u, y = 380 + (s.y - 380) * u; aimDart(c, x, y, -0.6 - (1 - u) * 0.5, 1 - u * 0.15); }
+  if (a.phase === 'aim') {
+    const pr = aimPredict(a), col = pr === 10 ? '#7dffb6' : pr >= 6 ? '#ffd36b' : '#ffffff', pul = 1 + Math.sin(t * 8) * (pr === 10 ? 0.12 : 0.04), x = a.rx, y = a.ry;
+    c.save(); c.shadowColor = col; c.shadowBlur = 12; c.strokeStyle = col; c.lineWidth = 2.6; circ(c, x, y, 15 * pul); c.stroke(); c.beginPath(); [[-26, 0, -10, 0], [10, 0, 26, 0], [0, -26, 0, -10], [0, 10, 0, 26]].forEach(([x0, y0, x1, y1]) => { c.moveTo(x + x0, y + y0); c.lineTo(x + x1, y + y1); }); c.stroke(); circ(c, x, y, 2.2); c.fillStyle = col; c.fill(); c.restore();
+  }
+  if (a.phase === 'hit' && a.hit) {
+    const h = a.hit, k = clamp(a.phT / 0.25, 0, 1), up = a.phT * 30; c.save(); c.globalAlpha = clamp((AIM_HIT - a.phT) / 0.3, 0, 1); c.textAlign = 'center'; c.font = '900 ' + Math.round(34 + 14 * k) + 'px sans-serif';
+    const txt = h.pts === 10 ? '10 정중앙!' : h.pts > 0 ? h.pts + '점' : '아쉬워요'; c.lineWidth = 6; c.strokeStyle = 'rgba(20,10,40,.85)'; c.lineJoin = 'round'; c.strokeText(txt, 180, 56 - up * 0.2); c.fillStyle = h.pts === 10 ? '#ffd36b' : h.pts > 0 ? '#ffffff' : '#c8c8e0'; c.fillText(txt, 180, 56 - up * 0.2); c.restore();
+  }
+  for (const f of a.fx) { c.globalAlpha = clamp(f.life * 1.6, 0, 1); c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); } c.globalAlpha = 1;
+}
+function aimHud() {
+  if (!A) return; const a = A.s, n = Math.min(a.shot + (a.phase === 'aim' ? 1 : 0), AIM_SHOTS) || 1;
+  $('hTime').textContent = a.total + '점';
+  const st = `<span>🎯 ${n}/${AIM_SHOTS}발</span><span style="font-size:13px">${a.scores.map((s) => s).join(' · ') || '쏴 보세요'}</span>`;
+  if (st !== hudCache) { hudCache = st; $('hStat').innerHTML = st; }
+}
+const aimUnlocked = (i) => i <= 0 || (hi.aim.stars[i - 1] || 0) > 0;
+function renderAimMap() {
+  S = 'AMAP'; AG = null; A = null; DG = null; show('pgMap'); $('pgPlay').style.background = ''; BGM.play('swing'); BGM.tension = 0; BGM.hold = false;
+  let total = 0, next = -1; for (let i = 0; i < AIM_STAGES.length; i++) { total += hi.aim.stars[i] || 0; if (next < 0 && !(hi.aim.stars[i] > 0)) next = i; }
+  const b = AIM_STAGES.map((s, i) => { const n = hi.aim.stars[i] || 0, open = aimUnlocked(i), bs = hi.aim.best[i];
+    return `<button class="${open ? '' : 'lock'} ${i === next ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="alevel" data-i="${i}" aria-label="${s.name}"><span style="font-size:30px">${s.emoji}</span><span class="nm">${s.name}</span><span class="st">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>${bs != null ? `<span class="nm" style="opacity:.7">최고 ${bs}점</span>` : ''}</button>`; }).join('');
+  $('pgMap').innerHTML = `<h2 class="sticker" style="font-size:32px;margin-bottom:2px">조준 놀이</h2>
+    <p class="small" style="margin:2px 0 0">⭐ ${total}/${AIM_STAGES.length * 3} · 폰을 기울여 조준점을 과녁에 맞추고 쏴요</p><div class="pgrid c3">${b}</div>
+    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 나르기 놀이</button></div>`;
+}
+function startAim(i, quick) {
+  if (!aimUnlocked(i)) { toast('앞 단계를 먼저 깨 보세요'); return; }
+  AG = { i }; sensWork = DIFF[cfg.diff]; Snd.init(); Snd.p('tap');
+  if (quick && (IS_DESKTOP || Input.attached)) { show('pgReady'); beginCal(); return; }
+  const st = AIM_STAGES[i]; S = 'READY'; show('pgReady');
+  $('pgReady').innerHTML = `<canvas class="thumb-lg" width="240" height="240" data-thumb="aim"></canvas>
+    <h2 class="sticker" style="font-size:30px">${st.emoji} ${st.name}</h2><p class="small" style="margin:2px 0 0">${st.tip}</p>
+    <div class="card" style="margin-top:12px"><ol class="steps"><li>폰을 기울이면 <b>조준점</b>이 움직여요</li><li>조준점을 <b>과녁의 한가운데</b>에 맞춰요</li><li>🎯 <b>쏘기!</b> 버튼을 눌러요 (모두 ${AIM_SHOTS}발)</li></ol>
+      <p class="small" style="margin:8px 0 0">⭐ ${AIM_STAR[0]}점 · ⭐⭐ ${AIM_STAR[1]}점 · ⭐⭐⭐ ${AIM_STAR[2]}점 (최대 50점)<br>못 맞춰도 괜찮아요. 벌칙은 없어요!</p></div>
+    <div class="row"><button class="btn green" data-act="beginCal" style="min-width:240px">${IS_DESKTOP ? '▶ 시작 (PC: 방향키, Space로 쏘기)' : '📡 센서 켜고 시작'}</button><button class="btn gray sm" data-act="back">← 단계 목록</button></div>`;
+  paintThumbs();
+}
+function beginAimCount() {
+  S = 'ACOUNT'; show('pgPlay'); Snd.init(); const st = AIM_STAGES[AG.i], th = AIM_TH[st.th];
+  A = { i: AG.i, s: aimMake(AG.i), cnt: AIM_COUNT_SEC, lastCnt: 4, vt: 0 };
+  Input.resetPad(); Input.jolt = 0; $('pad').classList.toggle('on', Input.mode === 'pad');
+  $('countOv').hidden = false; $('fallOv').hidden = true; $('banner').hidden = true; $('acts').style.display = 'none'; $('shootBar').hidden = false; $('pgPlay').style.background = th.page;
+  $('hud').innerHTML = `<div class="box"><span>${st.emoji} ${st.name}</span><span style="font-size:13px;font-weight:700">${AG.i + 1}단계</span></div><div class="box big" id="hTime">0점</div><div class="box" id="hStat"></div>`;
+  hudCache = ''; sizeCanvas(); requestWake(); BGM.play('sneak'); BGM.tension = 0; BGM.hold = false;
+}
+function aimUpdate(dt) {
+  if (!A) return; A.vt += dt;
+  if (S === 'ACOUNT') {
+    A.cnt -= dt; const n = Math.ceil(A.cnt); aimStep(A.s, dt, readScaled());
+    if (A.cnt > 0) { if (n !== A.lastCnt) { A.lastCnt = n; $('countOv').textContent = n; Snd.p('count'); } }
+    else { S = 'APLAY'; $('countOv').textContent = '쏴요!'; Snd.p('go'); A.s.spawnT = 0; setTimeout(() => { if (S === 'APLAY') $('countOv').hidden = true; }, 700); }
+    return;
+  }
+  const a = A.s;
+  if (S === 'ADONE') { aimStep(a, dt, { x: 0, y: 0 }); A.doneT += dt; if (!A.shown && A.doneT > 0.5) { A.shown = true; aimShowResult(); } return; }
+  if (S !== 'APLAY') return;
+  aimStep(a, dt, readScaled());
+  for (const e of a.ev.splice(0)) { if (e === 'miss') Snd.p('plink'); else Snd.p(e); if (e === 'bull') { try { navigator.vibrate && navigator.vibrate(30); } catch (x) { /* 무시 */ } } }
+  if (a.done) aimFinish();
+}
+function aimFinish() {
+  const a = A.s, i = a.i, tot = a.total, st = (tot >= AIM_STAR[0] ? 1 : 0) + (tot >= AIM_STAR[1] ? 1 : 0) + (tot >= AIM_STAR[2] ? 1 : 0), prevStars = hi.aim.stars[i] || 0, prevBest = hi.aim.best[i];
+  A.result = { st, tot, newBest: prevBest == null || tot > prevBest, first: prevStars === 0 };
+  hi.aim.stars[i] = Math.max(prevStars, st); if (A.result.newBest) hi.aim.best[i] = tot; store.set(KEY_HI, hi);
+  S = 'ADONE'; A.doneT = 0; A.shown = false; releaseWake(); $('shootBar').hidden = true; Snd.p(st > 0 ? 'fan' : 'ok');
+}
+function aimShowResult() {
+  const r = A.result, i = A.i, a = A.s, last = i >= AIM_STAGES.length - 1, canNext = !last && r.st > 0;
+  $('over').hidden = false;
+  $('over').innerHTML = `<h2>${AIM_STAGES[i].emoji} ${AIM_STAGES[i].name}</h2><div style="font-size:58px;font-weight:900;line-height:1">${r.tot}<span style="font-size:24px;opacity:.7"> / ${AIM_SHOTS * 10}점</span></div>
+    <div style="font-size:50px;letter-spacing:6px;color:#ffd36b;line-height:1">${'★'.repeat(r.st)}<span style="color:rgba(255,255,255,.25)">${'★'.repeat(3 - r.st)}</span></div>
+    <p>${a.scores.map((s) => (s === 10 ? '🎯' : s)).join(' · ')}${r.newBest && !r.first ? ' · 최고 기록!' : ''}</p>
+    <p class="small" style="margin:0">⭐ ${AIM_STAR[0]}점 ${r.tot >= AIM_STAR[0] ? '✔' : '✘'} · ⭐⭐ ${AIM_STAR[1]}점 ${r.tot >= AIM_STAR[1] ? '✔' : '✘'} · ⭐⭐⭐ ${AIM_STAR[2]}점 ${r.tot >= AIM_STAR[2] ? '✔' : '✘'}</p>
+    ${canNext ? '<button class="btn green" data-act="anext">▶ 다음 단계</button>' : (last ? '<p>🏆 모든 단계를 깼어요!</p>' : '<p class="small">별을 1개 모으면 다음 단계가 열려요</p>')}<button class="btn yellow" data-act="aagain">🔁 다시 쏘기</button><button class="btn gray" data-act="goAim">🎯 단계 목록</button>`;
+}
+function pauseAim() { if (S !== 'APLAY') return; S = 'APAUSED'; BGM.duck(true); $('shootBar').hidden = true; $('over').hidden = false; $('over').innerHTML = '<h2>⏸ 잠깐 멈춤</h2><button class="btn green" data-act="aresume">▶ 계속하기</button><button class="btn gray" data-act="goAim">🎯 단계 목록</button>'; }
+function resumeAim() { if (S !== 'APAUSED') return; BGM.duck(false); $('over').hidden = true; $('shootBar').hidden = false; S = 'APLAY'; Snd.init(); requestWake(); }
+function drawAimThumb(c) {
+  const g = lgr(c, 0, 0, 0, 360, [[0, '#1d2a6a'], [1, '#0a0f33']]); c.fillStyle = g; c.beginPath(); rr(c, 40, 40, 280, 280, 40); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke();
+  ['#f4f4f4', '#2a2a2a', '#3a8fe0', '#e04646', '#ffd23f'].forEach((col, i) => { circ(c, 170, 180, 100 - i * 20); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,.35)'; c.stroke(); });
+  c.save(); c.translate(172, 182); c.rotate(-0.6); c.strokeStyle = '#d8dde8'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(80, 0); c.stroke(); dgPoly(c, [[70, 0], [100, -16], [108, -16], [86, 0], [108, 16], [100, 16]], '#e04646'); c.restore();
+  c.strokeStyle = '#7dffb6'; c.lineWidth = 4; circ(c, 214, 150, 22); c.stroke();
+}
+
 // ===== 이벤트 =====
 const ACT = {
   goCarry() { Snd.init(); Snd.p('tap'); MG = null; renderSelect(); },
@@ -1621,9 +2078,20 @@ const ACT = {
   mnext() { $('over').hidden = true; startMarble(M.i + 1, true); },
   magain() { $('over').hidden = true; startMarble(M.i, true); },
   mresume() { resumeMarble(); },
-  back() { if (MG) renderMarbleMap(); else renderSelect(); },
+  goDig() { Snd.init(); Snd.p('tap'); releaseWake(); $('over').hidden = true; renderDigMap(); },
+  goAim() { Snd.init(); Snd.p('tap'); releaseWake(); $('over').hidden = true; renderAimMap(); },
+  dlevel(el) { startDig(Number(el.dataset.i)); },
+  alevel(el) { startAim(Number(el.dataset.i)); },
+  dnext() { $('over').hidden = true; startDig(D.i + 1, true); },
+  dagain() { $('over').hidden = true; startDig(D.i, true); },
+  anext() { $('over').hidden = true; startAim(A.i + 1, true); },
+  aagain() { $('over').hidden = true; startAim(A.i, true); },
+  dresume() { resumeDig(); },
+  aresume() { resumeAim(); },
+  shoot() { aimShoot(); },
+  back() { if (MG) renderMarbleMap(); else if (DG) renderDigMap(); else if (AG) renderAimMap(); else renderSelect(); },
   setup() { setupBack = S; Snd.init(); Snd.p('tap'); renderSetup(); },
-  setupDone() { saveCfg(); const f = { SELECT: renderSelect, MMAP: renderMarbleMap, }[setupBack]; if (f) f(); else goTitle(); },
+  setupDone() { saveCfg(); const f = { SELECT: renderSelect, MMAP: renderMarbleMap, DMAP: renderDigMap, AMAP: renderAimMap }[setupBack]; if (f) f(); else goTitle(); },
   cfg(el) {
     const k = el.dataset.k; let v = el.dataset.v;
     if (k === 'count' || k === 'limit' || k === 'mus') v = Number(v);
@@ -1646,7 +2114,7 @@ const ACT = {
   saveCard() { saveCard(); },
   resume() { resumeGame(); },
   title() { goTitle(); },
-  home() { if (S === 'PLAY') pauseGame(); else if (S === 'MPLAY') pauseMarble(); else if (S === 'CONFIRM') ACT.arriveNo(); else goTitle(); },
+  home() { if (S === 'PLAY') pauseGame(); else if (S === 'MPLAY') pauseMarble(); else if (S === 'DPLAY') pauseDig(); else if (S === 'APLAY') pauseAim(); else if (S === 'CONFIRM') ACT.arriveNo(); else goTitle(); },
   snd() { cfg.sfx = !cfg.sfx; saveCfg(); $('btnSnd').textContent = cfg.sfx ? '🔊' : '🔇'; Snd.init(); if (cfg.sfx) Snd.p('tap'); }
 };
 document.addEventListener('click', (e) => {
@@ -1664,17 +2132,20 @@ document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[d
 const KEYMAP = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'w' };
 document.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
-  if (KEYMAP[e.code]) { if (S === 'PLAY' || S === 'COUNT' || S === 'MPLAY' || S === 'MCOUNT') e.preventDefault(); padSet(KEYMAP[e.code], 1); return; }
+  if ((e.code === 'Space' || e.code === 'Enter') && (S === 'APLAY' || S === 'ACOUNT')) { e.preventDefault(); aimShoot(); return; }
+  if (KEYMAP[e.code]) { if (S === 'PLAY' || S === 'COUNT' || S === 'MPLAY' || S === 'MCOUNT' || S === 'DPLAY' || S === 'DCOUNT' || S === 'APLAY' || S === 'ACOUNT') e.preventDefault(); padSet(KEYMAP[e.code], 1); return; }
   if (e.code === 'KeyM') { ACT.snd(); return; }
-  if (e.code === 'Escape') { if (S === 'PLAY') pauseGame(); else if (S === 'PAUSED') resumeGame(); else if (S === 'MPLAY') pauseMarble(); else if (S === 'MPAUSED') resumeMarble(); return; }
+  if (e.code === 'Escape') { if (S === 'PLAY') pauseGame(); else if (S === 'PAUSED') resumeGame(); else if (S === 'MPLAY') pauseMarble(); else if (S === 'MPAUSED') resumeMarble(); else if (S === 'DPLAY') pauseDig(); else if (S === 'DPAUSED') resumeDig(); else if (S === 'APLAY') pauseAim(); else if (S === 'APAUSED') resumeAim(); return; }
 });
 document.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) padSet(KEYMAP[e.code], 0); });
 // 화면을 벗어나면 일시정지(소리는 위 공통 블록이 멈춤)
 function onLeave() {
   if (S === 'PLAY') pauseGame();
   else if (S === 'MPLAY') pauseMarble();
+  else if (S === 'DPLAY') pauseDig();
+  else if (S === 'APLAY') pauseAim();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) onLeave(); else if (S === 'PLAY' || S === 'PAUSED' || S === 'CONFIRM' || S === 'MPLAY' || S === 'MPAUSED') requestWake(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) onLeave(); else if (S === 'PLAY' || S === 'PAUSED' || S === 'CONFIRM' || S === 'MPLAY' || S === 'MPAUSED' || S === 'DPLAY' || S === 'DPAUSED' || S === 'APLAY' || S === 'APAUSED') requestWake(); });
 window.addEventListener('blur', onLeave); window.addEventListener('pagehide', onLeave);
 window.addEventListener('resize', () => { if (!$('pgPlay').hidden) sizeCanvas(); });
 $('cv').addEventListener('pointerdown', () => { if (S === 'PLAY' && P.s.mode === 'fallen') ACT.restore(); });
@@ -1687,6 +2158,8 @@ function frame(now) {
     while (acc >= STEP && n++ < 6) { update(STEP); acc -= STEP; }
     if (S === 'TITLE') drawHero(dt);
     if (S === 'MCOUNT' || S === 'MPLAY' || S === 'MPAUSED' || S === 'MDONE') { mRender(); mHud(); }
+    if (S === 'DCOUNT' || S === 'DPLAY' || S === 'DPAUSED' || S === 'DDONE') { dgRender(); dgHud(); }
+    if (S === 'ACOUNT' || S === 'APLAY' || S === 'APAUSED' || S === 'ADONE') { aimRender(); aimHud(); }
     if (S === 'PLAY' || S === 'COUNT' || S === 'CONFIRM' || S === 'PAUSED') { render(); updateHud(); }
   } catch (err) { console.error(err); } finally { requestAnimationFrame(frame); }
 }
@@ -1697,6 +2170,10 @@ function paintThumbs() {
   document.querySelectorAll('canvas[data-thumb]').forEach((cv) => {
     const c = cv.getContext('2d'); c.save(); c.scale(cv.width / LOGIC, cv.width / LOGIC);
     if (cv.dataset.thumb === 'marble') { drawMarbleThumb(c); c.restore(); return; }
+    if (cv.dataset.thumb === 'dig') { drawDigThumb(c); c.restore(); return; }
+    if (cv.dataset.thumb === 'aim') { drawAimThumb(c); c.restore(); return; }
+    if (cv.dataset.thumb === 'picq') { c.fillStyle = lgr(c, 0, 0, 360, 360, [[0, '#8e90ad'], [1, '#53557a']]); c.beginPath(); rr(c, 36, 36, 288, 288, 28); c.fill(); c.font = '800 150px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.4)'; c.fillText('?', 180, 190); c.restore(); return; }
+    if (/^pic\d$/.test(cv.dataset.thumb)) { c.save(); c.beginPath(); rr(c, 36, 36, 288, 288, 28); c.clip(); c.translate(36, 36); c.drawImage(dgPicCanvas(Number(cv.dataset.thumb[3])), 0, 0); c.restore(); c.restore(); return; }
     const it = ITEM_BY_ID[cv.dataset.thumb];
     const s = it.make(); if (it.id === 'icecream') s.x = 0.18;
     try { it.draw(c, s, 0.3); } catch (e) { /* 그림 실패해도 계속 */ } c.restore();
