@@ -82,6 +82,11 @@
   .ring { width: 150px; height: 150px; border-radius: 50%; margin: 10px auto; display: grid; place-items: center; font-size: 22px; background: conic-gradient(var(--mint) calc(var(--p, 0) * 1%), rgba(255,255,255,.12) 0); position: relative; }
   .ring:before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #141b38; }
   .ring span { position: relative; text-align: center; }
+  .ring.lv { width: 200px; height: 200px; }
+  .ring .tgt { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 3px dashed rgba(255,255,255,.45); border-radius: 50%; }
+  .ring .bub { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9be7ff 45%, #3a8fd8); box-shadow: 0 4px 12px rgba(0,0,0,.4); transition: background .15s; }
+  .ring .bub.ok { background: radial-gradient(circle at 35% 30%, #fff, #a8ffd0 45%, #2fbf71); }
+  #calMsg { text-align: center; font-size: 20px; font-weight: 800; min-height: 30px; margin: 4px 0; }
 
   /* 플레이 */
   #pgPlay { padding: 0; display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: 100%; align-items: stretch; overflow: hidden; }
@@ -102,7 +107,6 @@
   #countOv { top: 50%; transform: translate(-50%, -50%); font-size: clamp(90px, 28vmin, 220px); color: #fff; }
   #acts { display: flex; gap: 12px; padding: 8px 12px 14px; justify-content: center; }
   #acts button { flex: 1 1 0; max-width: 340px; min-height: 76px; font-size: 21px; border-radius: 20px; }
-  #acts .bell { background: linear-gradient(#ffd07a, #ffa92e); color: #2a1700; box-shadow: 0 8px 22px rgba(255,169,46,.3), inset 0 1px 0 rgba(255,255,255,.5); }
   #acts .done { background: linear-gradient(#4ee3b0, #1fb785); color: #04271c; box-shadow: 0 8px 22px rgba(31,183,133,.34), inset 0 1px 0 rgba(255,255,255,.45); }
   #acts button:active { transform: translateY(2px); }
   #acts button:disabled { opacity: .38; }
@@ -131,7 +135,6 @@
   .tag.gold { background: rgba(255,181,77,.16); border-color: rgba(255,181,77,.5); color: #ffd699; } .tag.red { background: rgba(255,95,126,.15); border-color: rgba(255,95,126,.5); color: #ffb3c2; } .tag.green { background: rgba(52,216,160,.15); border-color: rgba(52,216,160,.5); color: #8cf0cd; }
   table.rk { width: 100%; border-collapse: collapse; font-size: 18px; } table.rk td { padding: 10px 6px; border-bottom: 1px solid var(--line); }
   table.rk tr.first td { background: rgba(255,181,77,.12); }
-  .stamps { font-size: 14px; font-weight: 600; line-height: 1.7; margin-top: 8px; text-align: left; color: var(--mute); }
   #over { position: fixed; inset: 0; z-index: 40; background: rgba(6,9,22,.84); display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #fff; }
   #over[hidden] { display: none; }
   #over h2 { font-size: 30px; }
@@ -189,7 +192,7 @@
 </div>
 <script>
 (function () {
-  const SALT = '4717d9d25471a1d8', HASH = '0ad169b3f509047cc0c3305d5a444272bc2f5e504c680f34eb2afcd3976ae9c5', KEY = 'retro_careful-carry_test_ok';
+  const SALT = 'b0f1a8f3474f0a89', HASH = 'b294ef93ad844476839d06347f66c8991d1e57ed9a59439526d790e363818fef', KEY = 'retro_careful-carry_test_ok';
   const gate = document.getElementById('gate'), msg = document.getElementById('gmsg'), dots = gate.querySelectorAll('.dots i');
   let buf = '';
   function open() { document.body.classList.add('unlocked'); }
@@ -244,7 +247,7 @@
       <div class="ov sticker" id="countOv" hidden></div>
     </div>
     <div id="pad"><button data-pad="l">◀</button><button data-pad="u">▲</button><button data-pad="d">▼</button><button data-pad="r">▶</button><button class="walk" data-pad="w">👣 걷는 흔들림</button></div>
-    <div id="acts"><button class="bell" data-act="bell">🔔 종 울리기</button><button class="done" data-act="arrive">🏁 도착!</button></div>
+    <div id="acts"><button class="done" data-act="arrive">🏁 도착!</button></div>
   </section>
   <section class="page" id="pgResult" hidden></section>
   <section class="page" id="pgRank" hidden></section>
@@ -313,7 +316,8 @@ const STEP = 1 / 60;
 const TILT_FULL_DEG = 22;          // 이만큼 기울이면 기울기 1
 const STEP_ACC = 1.4, STEP_GAP = 320;   // 걸음 감지: 문턱(m/s²)과 최소 간격(ms)
 const JOLT_FULL = 5;               // 이 가속도(m/s²)면 흔들림 1
-const CAL_SEC = 1.2, COUNT_SEC = 3, LEVEL_HOLD = 1.0, LEVEL_TOL = 0.16, BELL_GAP = 0.8, MIN_RECORD_SEC = 5;
+const LEVEL_OK_DEG = 6, CAL_FALLBACK_SEC = 7, TRIM_MAX = 2;   // 실제 수평 ±6° 안이면 통과, 7초 못 맞추면 "이 자세로" 선택지, 센서 오차 보정은 ±2°까지
+const CAL_SEC = 1.2, COUNT_SEC = 3, LEVEL_HOLD = 1.0, LEVEL_TOL = 0.16, MIN_RECORD_SEC = 5;
 const MAX_PLAYERS = 4;
 const DIFF = { easy: { name: '쉬움', sens: 0.7, jolt: 0.6 }, normal: { name: '보통', sens: 1, jolt: 1 }, hard: { name: '어려움', sens: 1.35, jolt: 1.5 } };
 const LIMITS = [2, 3, 5];
@@ -394,6 +398,8 @@ const Input = {
     });
   },
   calibrate(b, g) { this.base.b = b; this.base.g = g; },
+  // 실제 수평(0°) 기준 기울기(도): 화면 기준 x(오른쪽으로 굴러감), y(아래로 굴러감)
+  level() { const [x, y] = devToScreen(angDiff(this.raw.g, 0), angDiff(this.raw.b, 0), screenAngle()); return { x, y }; },
   // 한 번 읽기: 화면 기준 기울기(-1~1+), 흔들림(0~2)
   read() {
     let x = 0, y = 0, j = 0;
@@ -1101,13 +1107,13 @@ function renderReady() {
   $('pgReady').innerHTML = `${more ? `<div class="who sticker">${esc(who)}님 차례!</div>` : ''}
     <canvas class="thumb-lg" width="240" height="240" data-thumb="${it.id}"></canvas><h2 class="sticker" style="font-size:30px">${esc(it.name)}</h2>
     <div class="card" style="margin-top:12px"><p style="margin:0 0 6px;font-size:18px">${esc(it.desc)}</p>
-      <ol class="steps">${it.steps ? it.steps.map((x) => `<li>${esc(x)}</li>`).join('') : '<li>폰·태블릿을 쟁반처럼 <b>평평하게</b> 들어요</li><li>"시작"을 누르고 <b>가만히 1초</b></li><li>걸어서 가요. 가는 곳마다 <b>🔔 종</b>!</li><li>끝나면 <b>🏁 도착!</b></li>'}</ol>
+      <ol class="steps">${it.steps ? it.steps.map((x) => `<li>${esc(x)}</li>`).join('') : '<li>폰·태블릿을 쟁반처럼 <b>평평하게</b> 들어요</li><li>"시작"을 누르고 <b>가만히 1초</b></li><li>떨어뜨리지 않게 <b>살금살금</b> 걸어가요</li><li>끝나면 <b>🏁 도착!</b></li>'}</ol>
       <p class="small" style="margin:8px 0 0">${it.steps ? (it.kind === 'amt' ? '많이 만들수록 높은 점수예요.' : '빨리 도착할수록 높은 점수예요.') : it.kind === 'amt' ? '많이 남길수록 높은 점수예요.' : '떨어뜨리면 그 자리에 멈춰요. 탭해서 다시 올리고 폰을 평평하게 1초 잡으면 출발! 빨리 도착할수록 높은 점수예요.'}</p>
       ${it.auto ? '' : '<p class="small" style="margin:6px 0 0">⚠ 화면만 보지 말고 <b>천천히 걸어요</b>. 뛰지 않아요!</p>'}</div>
     <div class="row"><button class="btn green" data-act="beginCal" style="min-width:240px">${IS_DESKTOP ? '▶ 시작 (PC: 방향키)' : '📡 센서 켜고 시작'}</button><button class="btn gray sm" data-act="select">← 물건 다시 고르기</button></div>`;
   paintThumbs();
 }
-let calT = 0, calSamples = [], calStart = 0;
+let calT = 0, calSamples = [], calStart = 0, calBad = 0, calAll = [];
 async function beginCal() {
   Snd.init();
   if (IS_DESKTOP) { Input.mode = 'pad'; Input.resetPad(); beginCount(); return; }
@@ -1115,7 +1121,8 @@ async function beginCal() {
   const r = await Input.enable();
   if (r === 'denied') { renderCalFail('센서 허용이 꺼져 있어요. 설정에서 "동작 및 방향" 접근을 켜 주세요.'); return; }
   S = 'CAL'; calT = 0; calSamples = []; calStart = performance.now();
-  $('pgReady').innerHTML = `<h2 class="sticker" style="font-size:30px;margin-top:30px">평평하게 들고<br>가만히…</h2><div class="ring" id="calRing" style="--p:0"><span id="calTxt">준비 중</span></div><p class="small">폰을 쟁반처럼 수평으로 들고 움직이지 마세요</p>`;
+  $('pgReady').innerHTML = `<h2 class="sticker" style="font-size:30px;margin-top:30px">평평하게 들고<br>가만히…</h2><div class="ring lv" id="calRing" style="--p:0"><i class="tgt"></i><i class="bub" id="calBub"></i><span id="calTxt" style="font-size:15px;position:absolute;bottom:34px;left:0;right:0"></span></div><div id="calMsg">파란 공을 가운데 동그라미에 넣어요</div><p class="small">폰을 쟁반처럼 <b>진짜 수평</b>으로 들고 움직이지 마세요</p><div id="calFb"></div>`;
+  calBad = 0; calAll = [];
 }
 function renderCalFail(msg) {
   S = 'READY';
@@ -1125,17 +1132,30 @@ function renderCalFail(msg) {
     <div class="row"><button class="btn green" data-act="beginCal">🔁 다시 시도</button><button class="btn blue" data-act="padMode">🕹 버튼으로 연습하기</button><button class="btn gray sm" data-act="back">← 뒤로</button></div>`;
 }
 function calUpdate(dt) {
-  calT += dt;
   if (!Input.alive || performance.now() - Input.stamp > 1500) {
     if (performance.now() - calStart > 2500) { renderCalFail(); }
     calT = 0; calSamples = []; return;
   }
-  calSamples.push([Input.raw.b, Input.raw.g]);
-  const ring = $('calRing'); if (ring) { ring.style.setProperty('--p', Math.round(clamp(calT / CAL_SEC, 0, 1) * 100)); $('calTxt').textContent = Math.round(clamp(calT / CAL_SEC, 0, 1) * 100) + '%'; }
+  const L = Input.level(), mag = Math.hypot(L.x, L.y), ok = mag <= LEVEL_OK_DEG;
+  const bub = $('calBub'), ring = $('calRing');
+  if (bub) { const R = 100 - 22; const px = clamp(L.x / 12, -1, 1) * R, py = clamp(L.y / 12, -1, 1) * R; bub.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)'; bub.classList.toggle('ok', ok); }
+  calAll.push([Input.raw.b, Input.raw.g]); if (calAll.length > 30) calAll.shift();
+  if (ok) { calT += dt; calSamples.push([Input.raw.b, Input.raw.g]); calBad = 0; }
+  else { calT = 0; calSamples = []; calBad += dt; }
+  if (ring) ring.style.setProperty('--p', Math.round(clamp(calT / CAL_SEC, 0, 1) * 100));
+  const msg = $('calMsg'); if (msg) msg.textContent = ok ? '좋아요! 그대로 가만히…' : '조금만 더 평평하게!';
+  const tx = $('calTxt'); if (tx) tx.textContent = ok ? Math.round(clamp(calT / CAL_SEC, 0, 1) * 100) + '%' : '';
+  const fb = $('calFb'); if (fb && calBad >= CAL_FALLBACK_SEC && !fb.innerHTML) fb.innerHTML = '<div class="row"><button class="btn gray sm" data-act="calHere">🙌 이 자세로 시작</button></div><p class="small">평평하게 맞추기 어려우면, 지금 자세를 기준으로 해도 돼요</p>';
   if (calT >= CAL_SEC) {
+    // 실제 수평(0°)이 기준. 센서 자체 오차만 ±TRIM_MAX°까지 보정한다.
     const n = calSamples.length, b = calSamples.reduce((a, v) => a + v[0], 0) / n, g = calSamples.reduce((a, v) => a + v[1], 0) / n;
-    Input.calibrate(b, g); beginCount();
+    Input.calibrate(clamp(b, -TRIM_MAX, TRIM_MAX), clamp(g, -TRIM_MAX, TRIM_MAX)); beginCount();
   }
+}
+function calHere() {   // 수평을 못 맞출 때: 지금 자세를 기준으로 (예전 방식)
+  if (S !== 'CAL' || !calAll.length) return;
+  const n = calAll.length, b = calAll.reduce((a, v) => a + v[0], 0) / n, g = calAll.reduce((a, v) => a + v[1], 0) / n;
+  Input.calibrate(b, g); beginCount();
 }
 // ----- 카운트다운 → 플레이 -----
 function beginCount() {
@@ -1143,7 +1163,7 @@ function beginCount() {
   $('pgPlay').style.background = '';
   S = 'COUNT'; show('pgPlay'); Snd.init();
   const it = G.item;
-  P = { item: it, s: it.make(), t: 0, cnt: COUNT_SEC, stamps: [], lastBell: -9, over: false, banner: 0, lastCnt: 4, pdrag: 0 };
+  P = { item: it, s: it.make(), t: 0, cnt: COUNT_SEC, over: false, banner: 0, lastCnt: 4, pdrag: 0 };
   Input.resetPad(); Input.jolt = 0;
   $('pad').classList.toggle('on', Input.mode === 'pad');
   $('countOv').hidden = false; $('fallOv').hidden = true; $('banner').hidden = true;
@@ -1165,8 +1185,8 @@ function updateHud() {
   if (it.fixed) $('hTime').textContent = fmtTime(it.fixed - P.t);
   $('hTime').style.background = over ? '#ffd0d0' : timed && lim - P.t < 30 ? '#ffe9a8' : '';
   let st;
-  if (it.kind === 'amt') { const a = Math.round(it.amount(P.s) * 100); st = `<span>${it.cap || '남은 양'} ${a}%</span><div class="gauge"><i style="width:${a}%"></i></div>${it.auto ? '' : `<span style="font-size:13px">🔔 ${P.stamps.length}</span>`}`; }
-  else st = `<span>${it.fallLabel || '떨어뜨림'} ${P.s.falls}번</span>${it.auto ? '' : `<span style="font-size:13px">🔔 ${P.stamps.length}</span>`}`;
+  if (it.kind === 'amt') { const a = Math.round(it.amount(P.s) * 100); st = `<span>${it.cap || '남은 양'} ${a}%</span><div class="gauge"><i style="width:${a}%"></i></div>`; }
+  else st = `<span>${it.fallLabel || '떨어뜨림'} ${P.s.falls}번</span>`;
   if (st !== hudCache) { hudCache = st; $('hStat').innerHTML = st; }
 }
 // ----- 캔버스 -----
@@ -1227,15 +1247,7 @@ function update(dt) {
   const fallen = P.s.mode === 'fallen', reset = P.s.mode === 'reset';
   $('fallOv').hidden = !fallen; setButtons(!fallen && !reset);
 }
-// ----- 종 울리기·도착 -----
-function ringBell() {
-  if (S !== 'PLAY' || P.s.mode === 'fallen' || P.s.mode === 'reset') return;
-  if (P.t - P.lastBell < BELL_GAP) return;
-  P.lastBell = P.t; Snd.p('bell'); Snd.p('stamp');
-  const a = P.item.kind === 'amt' ? Math.round(P.item.amount(P.s) * 100) : null;
-  P.stamps.push({ t: P.t, amt: a, falls: P.s.falls });
-  showBanner('🔔 ' + P.stamps.length + '번 도장 쾅!', 'good', 1.4);
-}
+// ----- 도착 -----
 function askArrive() {
   if (S !== 'PLAY' || P.s.mode !== 'ok') return;
   S = 'CONFIRM'; Snd.p('tap');
@@ -1245,7 +1257,7 @@ function finishRun() {
   const it = P.item, lim = G.limit * 60;
   const run = {
     player: G.turn, name: playerName(G.turn), itemId: it.id, kind: it.kind, mode: G.mode, limit: G.limit, diff: G.diff,
-    time: P.t, amount: it.kind === 'amt' ? Math.round(it.amount(P.s) * 100) : null, falls: P.s.falls || 0, stamps: P.stamps.slice(),
+    time: P.t, amount: it.kind === 'amt' ? Math.round(it.amount(P.s) * 100) : null, falls: P.s.falls || 0,
     late: G.mode === 'timed' ? Math.max(0, P.t - lim) : 0
   };
   G.runs.push(run); Snd.p('fan'); releaseWake(); BGM.play('swing'); BGM.tension = 0; BGM.hold = false;
@@ -1280,10 +1292,9 @@ function renderResult(run) {
   const main = run.kind === 'amt'
     ? `<div class="metric sticker">${run.amount}%</div><div class="bar"><i style="width:${run.amount}%"></i></div><p style="text-align:center;margin:6px 0 0">${it.cap || '남은 양'}</p>`
     : `<div class="metric sticker">${fmtTime(run.time)}</div><p style="text-align:center;margin:6px 0 0">도착 시간 · ${it.fallLabel || '떨어뜨림'} ${run.falls}번</p>`;
-  const stamps = run.stamps.length ? `<div class="stamps">🔔 도장 ${run.stamps.length}개<br>${run.stamps.map((s, i) => `${i + 1}번 ${fmtTime(s.t)}${s.amt != null ? ' · ' + s.amt + '%' : ' · 떨어뜨림 ' + s.falls}`).join('<br>')}</div>` : '';
   $('pgResult').innerHTML = `<canvas class="thumb-lg" width="240" height="240" data-thumb="${it.id}"></canvas><h2 class="sticker" style="font-size:30px">${esc(run.name)}님 도착!</h2>
     <div class="card" style="margin-top:10px">${main}<div style="text-align:center;margin-top:8px">${tags.join('')}</div>
-    <p style="margin:8px 0 0;text-align:center;font-size:15px">걸린 시간 ${fmtTime(run.time)} · ${it.name}${run.kind === 'amt' ? '' : ''}</p>${stamps}</div>
+    <p style="margin:8px 0 0;text-align:center;font-size:15px">걸린 시간 ${fmtTime(run.time)} · ${it.name}</p></div>
     <div class="row">${more ? `<button class="btn green" data-act="nextPlayer" style="min-width:240px">▶ 다음은 ${esc(playerName(G.turn + 1))}님!</button>` : (G.players > 1 ? '<button class="btn green" data-act="showRank">🏆 순위 보기</button>' : '<button class="btn green" data-act="again">🔁 다시 도전</button>')}</div>
     ${!more && G.players === 1 ? '<div class="row"><button class="btn blue sm" data-act="select">🎲 다른 물건</button><button class="btn yellow sm" data-act="share">📋 결과 복사</button><button class="btn gray sm" data-act="saveCard">🖼 카드 저장</button></div>' : ''}`;
   paintThumbs();
@@ -1942,9 +1953,9 @@ const ACT = {
   pick(el) { Snd.init(); Snd.p('tap'); startGame(el.dataset.id); },
   random() { Snd.init(); Snd.p('tap'); startGame(ITEMS[Math.floor(Math.random() * ITEMS.length)].id); },
   beginCal() { beginCal(); },
+  calHere() { calHere(); },
   padMode() { Input.mode = 'pad'; Input.resetPad(); beginCount(); },
   restore() { if (S === 'PLAY' && P.s.mode === 'fallen') { P.item.restore(P.s); Snd.p('lift'); } },
-  bell() { ringBell(); },
   arrive() { askArrive(); },
   arriveYes() { if (S === 'CONFIRM') { S = 'PLAY'; $('over').hidden = true; finishRun(); } },
   arriveNo() { if (S === 'CONFIRM') { S = 'PLAY'; $('over').hidden = true; } },
@@ -1980,7 +1991,6 @@ document.addEventListener('keydown', (e) => {
   if (KEYMAP[e.code]) { if (S === 'PLAY' || S === 'COUNT' || S === 'MPLAY' || S === 'MCOUNT' || S === 'EPLAY' || S === 'ECOUNT') e.preventDefault(); padSet(KEYMAP[e.code], 1); return; }
   if (e.code === 'KeyM') { ACT.snd(); return; }
   if (e.code === 'Escape') { if (S === 'PLAY') pauseGame(); else if (S === 'PAUSED') resumeGame(); else if (S === 'MPLAY') pauseMarble(); else if (S === 'MPAUSED') resumeMarble(); else if (S === 'EPLAY') pauseEgg(); else if (S === 'EPAUSED') resumeEgg(); return; }
-  if (e.code === 'Enter' && S === 'PLAY') { e.preventDefault(); ringBell(); }
 });
 document.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) padSet(KEYMAP[e.code], 0); });
 // 화면을 벗어나면 일시정지(소리는 위 공통 블록이 멈춤)
