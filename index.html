@@ -39,6 +39,19 @@ header p{margin:10px 0 0;color:var(--mute);font-size:clamp(14px,2.2vw,18px)}
 .card.locked{cursor:not-allowed;filter:grayscale(.85);opacity:.6} .card.locked:hover{transform:none;border-color:var(--line);box-shadow:none} .card.locked:active{transform:none}
 .test{position:absolute;right:14px;top:14px;background:#f59e0b;color:#2b1b3a;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px}
 .lock{position:absolute;right:14px;top:14px;background:#475569;color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px}
+/* 폰(좁은 화면): 3열 작은 타일로 한눈에 — 설명·태그는 숨기고 아이콘+이름만 */
+@media (max-width:600px){
+  .app{padding-top:max(16px,env(safe-area-inset-top))}
+  header{margin-bottom:14px} header p{margin-top:6px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .card{min-height:112px;padding:12px 4px 10px;border-radius:18px;gap:6px;align-items:center;justify-content:center;text-align:center}
+  .card::before{width:90px;height:90px;right:-30px;top:-30px}
+  .ic{width:50px;height:50px;border-radius:15px;font-size:26px}
+  .card h2{margin:2px 0 0;font-size:14px;line-height:1.25;overflow-wrap:anywhere;word-break:keep-all}
+  .card p,.meta,.hi{display:none}
+  .new,.test,.lock{right:6px;top:6px;font-size:10px;padding:2px 7px}
+  .card:hover{transform:none}
+}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
 footer{margin-top:30px;text-align:center;color:var(--mute);font-size:13px;line-height:1.7}
 /* 앱 설치 안내 */

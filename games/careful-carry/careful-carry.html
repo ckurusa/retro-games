@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<title>조심조심 나르기 (테스트)</title>
-<meta name="description" content="폰·태블릿을 쟁반처럼 들고 걷는 조심조심 나르기, 기울여 굴리는 구슬 나르기(30레벨), 미션 카드 폭탄 돌리기.">
+<title>기우뚱 놀이터 · 폰을 기울여 노는 4가지 놀이</title>
+<meta name="description" content="폰·태블릿을 기울여 노는 놀이터. 조심조심 나르기, 구슬 나르기(30레벨), 그림 발굴, 다트 놀이.">
+<meta property="og:title" content="기우뚱 놀이터">
+<meta property="og:description" content="폰을 기울여 노는 4가지 놀이: 조심조심 나르기 · 구슬 나르기 · 그림 발굴 · 다트 놀이">
+<meta property="og:image" content="https://ckurusa.github.io/retro-games/games/careful-carry/thumbnail.png">
+<meta property="og:type" content="website">
 <style>
   :root { --bg0: #0b1020; --panel: rgba(255,255,255,.07); --panel2: rgba(255,255,255,.11); --line: rgba(255,255,255,.15); --text: #eef2ff; --mute: #a3afd1; --blue: #4c8dff; --mint: #34d8a0; --amber: #ffb54d; --rose: #ff5f7e; --ink: #1b2238; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -155,79 +159,15 @@
   .lv button { min-height: 72px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-size: 21px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
   .lv button .st { font-size: 12px; letter-spacing: 1px; color: #ffd36b; font-weight: 700; }
   .lv button.lock { opacity: .38; } .lv button.next { background: linear-gradient(#ffd07a, #ffa92e); color: #2a1700; border-color: transparent; animation: pulse 1.2s infinite; } .lv button.next .st { color: #7a4a00; }
-  /* 폭탄 미션 카드 */
   @media (prefers-reduced-motion: reduce) { #fallOv button, .lv button.next { animation: none; } }
 </style>
 </head>
 <body>
-<meta name="robots" content="noindex,nofollow">
-<style>
-  #app { visibility: hidden; }
-  body.unlocked #app { visibility: visible; }
-  #gate { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: repeating-linear-gradient(135deg, #ffe28a 0 44px, #ffd35c 44px 88px); color: #2b1b3a; font-family: "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; text-align: center; }
-  body.unlocked #gate { display: none; }
-  #gate h1 { margin: 0; font-size: clamp(26px, 7vw, 40px); }
-  #gate p { margin: 0; font-size: 17px; font-weight: 700; }
-  #gate .dots { display: flex; gap: 14px; margin: 4px 0; }
-  #gate .dots i { width: 22px; height: 22px; border-radius: 50%; border: 4px solid #2b1b3a; background: #fff; }
-  #gate .dots i.on { background: #2b1b3a; }
-  #gate .pad { display: grid; grid-template-columns: repeat(3, 84px); gap: 12px; }
-  #gate .pad button { height: 76px; border-radius: 20px; border: 4px solid #2b1b3a; background: #fff; color: #2b1b3a; font: inherit; font-size: 30px; font-weight: 900; box-shadow: 0 5px 0 rgba(43,27,58,.45); touch-action: manipulation; user-select: none; }
-  #gate .pad button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43,27,58,.45); }
-  #gate #gmsg { min-height: 24px; color: #b3123f; }
-  #gate.shake .dots { animation: gshake .35s; }
-  @keyframes gshake { 20% { transform: translateX(-12px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
-  @media (prefers-reduced-motion: reduce) { #gate.shake .dots { animation: none; } }
-</style>
-<div id="gate">
-  <h1>🔒 테스트 버전</h1>
-  <p>비밀번호 4자리를 눌러 주세요</p>
-  <div class="dots"><i></i><i></i><i></i><i></i></div>
-  <div id="gmsg"></div>
-  <div class="pad">
-    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
-    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
-    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-    <button data-k="c" aria-label="지우기">⌫</button><button data-k="0">0</button><span></span>
-  </div>
-</div>
-<script>
-(function () {
-  const SALT = 'dcad346037efc8d5', HASH = 'caf3c7f7720f356acf268cc8536c78952ee835a41499769814321a6a2bb50da1', KEY = 'retro_careful-carry_test_ok';
-  const gate = document.getElementById('gate'), msg = document.getElementById('gmsg'), dots = gate.querySelectorAll('.dots i');
-  let buf = '';
-  function open() { document.body.classList.add('unlocked'); }
-  async function sha(t) {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
-    return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
-  }
-  try { if (localStorage.getItem(KEY) === HASH) open(); } catch (e) { /* 저장 못 해도 비밀번호로 열 수 있음 */ }
-  function paint() { dots.forEach((d, i) => d.classList.toggle('on', i < buf.length)); }
-  async function check() {
-    let ok = false;
-    try { ok = (await sha(SALT + buf)) === HASH; } catch (e) { msg.textContent = '이 브라우저에서는 확인할 수 없어요'; buf = ''; paint(); return; }
-    if (ok) { try { localStorage.setItem(KEY, HASH); } catch (e) { /* 무시 */ } open(); return; }
-    msg.textContent = '비밀번호가 달라요'; gate.classList.remove('shake'); void gate.offsetWidth; gate.classList.add('shake'); buf = ''; paint();
-  }
-  function press(k) {
-    if (k === 'c') buf = buf.slice(0, -1);
-    else if (buf.length < 4) { buf += k; msg.textContent = ''; }
-    paint();
-    if (buf.length === 4) check();
-  }
-  gate.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) press(b.dataset.k); });
-  window.addEventListener('keydown', (e) => {
-    if (document.body.classList.contains('unlocked')) return;
-    if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('c');
-  });
-})();
-</script>
-
 <div id="app">
   <section class="page" id="pgTitle">
-    <div class="eyebrow">CARRY SERIES</div>
-    <h1 class="logo">나르기 놀이</h1>
-    <p class="sub">폰을 들고 걷고, 기울여 굴리고, 맞혀 보며 함께 웃어요.<br>하고 싶은 놀이를 골라요.</p>
+    <div class="eyebrow">TILT PLAYGROUND</div>
+    <h1 class="logo">기우뚱 놀이터</h1>
+    <p class="sub">폰을 기울이고, 굴리고, 맞혀 보며 함께 웃어요.<br>하고 싶은 놀이를 골라요.</p>
     <div class="series">
       <button class="sc c1" data-act="goCarry"><canvas width="120" height="120" data-thumb="water"></canvas><div><b>조심조심 나르기</b><span class="d">물·달걀·닭… 12가지를 흘리지 않고 집안을 걸어요</span><span class="pg" id="scCarry"></span></div></button>
       <button class="sc c2" data-act="goMarble"><canvas width="120" height="120" data-thumb="marble"></canvas><div><b>구슬 나르기</b><span class="d">폰을 기울여 구슬을 출구까지! 30레벨, 테마 3개</span><span class="pg" id="scMarble"></span></div></button>
@@ -1082,7 +1022,7 @@ function renderSelect() {
   $('pgSelect').innerHTML = `<h2 class="sticker" style="font-size:30px;margin-bottom:2px">🥣 조심조심 나르기</h2>
     <p class="small" style="margin:2px 0 0">뭘 옮길까요? 완주한 물건 ${done}/${ITEMS.length} · ${cfg.count === 1 ? '혼자 도전' : cfg.count + '명이 돌아가며'} · ${cfg.mode === 'timed' ? cfg.limit + '분' : '무제한'} · ${DIFF[cfg.diff].name}</p>
     <div class="grid">${cards}</div>
-    <div class="row"><button class="btn yellow" data-act="random">🎲 아무거나!</button><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 나르기 놀이</button></div>`;
+    <div class="row"><button class="btn yellow" data-act="random">🎲 아무거나!</button><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 기우뚱 놀이터</button></div>`;
   paintThumbs();
 }
 // ----- 준비 (센서 켜기 → 평평하게 기준 맞추기) -----
@@ -1531,7 +1471,7 @@ function renderMarbleMap() {
   }).join('');
   $('pgMap').innerHTML = `<h2 class="sticker" style="font-size:32px;margin-bottom:2px">구슬 나르기</h2>
     <p class="small" style="margin:2px 0 0">⭐ ${total}/${M_LEVELS * 3} · 폰을 기울여 구슬을 출구까지! 깨면 다음 레벨이 열려요</p>${secs}
-    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 나르기 놀이</button></div>`;
+    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 기우뚱 놀이터</button></div>`;
 }
 function startMarble(i, quick) {
   if (!mUnlocked(i)) { toast('앞 레벨을 먼저 깨 보세요'); return; }
@@ -1843,7 +1783,7 @@ function renderDigMap() {
     return `<button class="${open ? '' : 'lock'} ${i === next ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="dlevel" data-i="${i}" aria-label="그림 ${i + 1}"><canvas width="120" height="120" data-thumb="${seen ? 'pic' + i : 'picq'}"></canvas><span class="nm">${seen ? DIG_NAMES[i] : '???'}</span><span class="st">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span></button>`; }).join('');
   $('pgMap').innerHTML = `<h2 class="sticker" style="font-size:32px;margin-bottom:2px">그림 발굴</h2>
     <p class="small" style="margin:2px 0 0">⭐ ${total}/${DIG_PICS.length * 3} · 구슬로 덮개를 벗기고 숨은 그림을 찾아요</p><div class="pgrid">${b}</div>
-    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 나르기 놀이</button></div>`;
+    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 기우뚱 놀이터</button></div>`;
   paintThumbs();
 }
 function startDig(i, quick) {
@@ -2156,7 +2096,7 @@ function renderAimMap() {
     return `<button class="${open ? '' : 'lock'} ${i === next ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="alevel" data-i="${i}" aria-label="${s.name}"><span style="font-size:30px">${s.emoji}</span><span class="nm">${s.name}</span><span class="st">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>${bs ? `<span class="nm" style="opacity:.7">${bs}</span>` : ''}</button>`; }).join('');
   $('pgMap').innerHTML = `<h2 class="sticker" style="font-size:32px;margin-bottom:2px">다트 놀이</h2>
     <p class="small" style="margin:2px 0 0">⭐ ${total}/${AIM_STAGES.length * 3} · 폰을 기울여 겨누고, 힘을 맞춰 던져요</p><div class="pgrid c3">${b}</div>
-    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 나르기 놀이</button></div>`;
+    <div class="row"><button class="btn blue sm" data-act="setup">⚙ 설정</button><button class="btn gray sm" data-act="title">← 기우뚱 놀이터</button></div>`;
 }
 function startAim(i, quick) {
   if (!aimUnlocked(i)) { toast('앞 단계를 먼저 깨 보세요'); return; }
@@ -2305,7 +2245,7 @@ function onLeave() {
   else if (S === 'DPLAY') pauseDig();
   else if (S === 'APLAY') pauseAim();
 }
-// 시스템 뒤로 가기: 게임 도중에는 허브로 나가지 않고 나르기 놀이 첫 화면으로, 첫 화면에서는 원래대로 나간다
+// 시스템 뒤로 가기: 게임 도중에는 허브로 나가지 않고 기우뚱 놀이터 첫 화면으로, 첫 화면에서는 원래대로 나간다
 try { history.replaceState({ cc: 0 }, ''); history.pushState({ cc: 1 }, ''); } catch (e) { /* 무시 */ }
 window.addEventListener('popstate', () => {
   if (!$('pgTitle').hidden) { try { history.back(); } catch (e) { /* 무시 */ } return; }
