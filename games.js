@@ -165,8 +165,8 @@ window.GAMES = [
   },
   {
     id: 'careful-carry',
-    title: '조심조심 나르기',
-    desc: '🧪 테스트 중입니다. 눌러서 비밀번호 4자리를 입력하면 시작해요. 폰·태블릿을 쟁반처럼 들고 집안을 걸으며 물·달걀·닭·펭귄 등 14가지를 옮기고, 흔들어 주스·구슬 미로·폭탄 돌리기도 해요 (센서 사용)',
+    title: '나르기 놀이',
+    desc: '🧪 테스트 중입니다. 눌러서 비밀번호 4자리를 입력하면 시작해요. 조심조심 나르기(12가지) · 구슬 나르기(30레벨) · 폭탄 돌리기, 폰·태블릿 센서로 해요',
     path: 'games/careful-carry/careful-carry-test.html',
     icon: '🥚',
     colors: ['#ffd35c', '#ff7ab0'],
@@ -174,6 +174,6 @@ window.GAMES = [
     isNew: false,
     isTest: true,
     hiKey: 'retro_careful-carry_hi',
-    hiLabel: (v) => (v && v.done ? `완주한 물건 ${Object.keys(v.done).length}/14` : '')
+    hiLabel: (v) => { if (!v) return ''; const d = v.done ? Object.keys(v.done).length : 0; let st = 0; if (v.marble && v.marble.stars) for (const k in v.marble.stars) st += v.marble.stars[k]; return (d || st) ? `나르기 ${d}/12 · 구슬 ⭐${st}/90` : ''; }
   }
 ];
