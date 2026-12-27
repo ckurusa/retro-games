@@ -166,14 +166,14 @@ window.GAMES = [
   {
     id: 'careful-carry',
     title: '나르기 놀이',
-    desc: '🧪 테스트 중입니다. 눌러서 비밀번호 4자리를 입력하면 시작해요. 조심조심 나르기(12가지) · 구슬 나르기(30레벨) · 알 품고 걷기(동물 도감), 폰·태블릿 센서로 해요',
+    desc: '🧪 테스트 중입니다. 눌러서 비밀번호 4자리를 입력하면 시작해요. 조심조심 나르기(12가지) · 구슬 나르기(30레벨) · 폰·태블릿 센서로 해요',
     path: 'games/careful-carry/careful-carry-test.html',
-    icon: '🥚',
+    icon: '🥄',
     colors: ['#ffd35c', '#ff7ab0'],
     tags: ['테스트 중', '센서', '가족'],
     isNew: false,
     isTest: true,
     hiKey: 'retro_careful-carry_hi',
-    hiLabel: (v) => { if (!v) return ''; const d = v.done ? Object.keys(v.done).length : 0; let st = 0; if (v.marble && v.marble.stars) for (const k in v.marble.stars) st += v.marble.stars[k]; const dx = v.egg && v.egg.dex ? Object.keys(v.egg.dex).length : 0; return (d || st || dx) ? `나르기 ${d}/12 · 구슬 ⭐${st}/90 · 도감 ${dx}/12` : ''; }
+    hiLabel: (v) => { if (!v) return ''; const d = v.done ? Object.keys(v.done).length : 0; let st = 0; if (v.marble && v.marble.stars) for (const k in v.marble.stars) st += v.marble.stars[k]; return (d || st) ? `나르기 ${d}/12 · 구슬 ⭐${st}/90` : ''; }
   }
 ];
