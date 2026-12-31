@@ -174,5 +174,15 @@ window.GAMES = [
     isNew: true,
     hiKey: 'retro_careful-carry_hi',
     hiLabel: (v) => { if (!v) return ''; const d = v.done ? Object.keys(v.done).length : 0; let st = 0; if (v.marble && v.marble.stars) for (const k in v.marble.stars) st += v.marble.stars[k]; const dg = v.dig && v.dig.stars ? Object.keys(v.dig.stars).filter((k) => v.dig.stars[k] > 0).length : 0; let am = 0; if (v.aim && v.aim.stars) for (const k in v.aim.stars) am += v.aim.stars[k]; return (d || st || dg || am) ? `나르기 ${d}/12 · 구슬 ⭐${st}/90 · 그림 ${dg}/8 · 다트 ⭐${am}/15` : ''; }
+  },
+  {
+    id: 'home-explorer',
+    title: '우리집 동물 탐험대',
+    desc: '집 안에 붙인 스티커를 카메라로 비추면 강아지가 나타나요. 간식으로 친해진 뒤 숲 구슬로 데려오는 시험판이에요.',
+    path: 'games/home-explorer/home-explorer-test.html',
+    icon: '🐶',
+    colors: ['#2d6d58', '#ffd66b'],
+    tags: ['카메라', '가족', '탐험'],
+    isTest: true
   }
 ];
