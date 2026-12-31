@@ -178,9 +178,9 @@ window.GAMES = [
   {
     id: 'home-explorer',
     title: '우리집 동물 탐험대',
-    desc: '집 안에 붙인 스티커를 카메라로 비추면 강아지가 나타나요. 간식으로 친해진 뒤 숲 구슬로 데려오는 시험판이에요.',
+    desc: '동물일까, 물건일까? 바닥에 붙인 스티커를 카메라로 비추면 수상한 3D 친구가 나타나요. 친해져서 도감에 모으는 시험판이에요.',
     path: 'games/home-explorer/home-explorer-test.html',
-    icon: '🐶',
+    icon: '🐧',
     colors: ['#2d6d58', '#ffd66b'],
     tags: ['카메라', '가족', '탐험'],
     isTest: true
