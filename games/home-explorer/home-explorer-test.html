@@ -3996,7 +3996,7 @@ const Marker = (() => {
 })();
 
 // ===== 설정 =====
-const FR = [{"id":"penjanggo","name":"펭장고","rank":"일반","mix":"펭귄 + 냉장고","say":"배 문을 열면 얼음이 와르르!","chant":["펭!","장!","고!"],"pitch":0.6,"snack":{"name":"얼음","icon":"ice"},"neck":0.63,"arm":0.25,"turn":0,"day":""}]; // 친구 목록 (friends/<이름>/info.json 에서 빌드 때 채움)
+const FR = [{"id":"binggeul","name":"빙글문어","rank":"일반","mix":"문어 + 세탁기","say":"빙글빙글… 지금 탈수 중이야.","chant":["빙!","글!","문어!"],"pitch":1.25,"snack":{"name":"비누","icon":"🧼"},"neck":0.74,"arm":0,"turn":0,"day":"","puff":true,"model":"bf9b8099"},{"id":"chikchik","name":"칙칙폭룡","rank":"전설","mix":"용 + 압력밥솥","say":"칙칙… 폭! 밥이 다 되었도다.","chant":["칙!","칙!","폭룡!"],"pitch":0.5,"snack":{"name":"쌀밥","icon":"🍚"},"neck":0,"arm":0.4,"turn":0,"day":"","puff":true,"model":"3e7c9210"},{"id":"hurukkiri","name":"후룩끼리","rank":"희귀","mix":"코끼리 + 청소기","say":"바닥에 떨어진 과자는 다 내 거!","chant":["후!","룩!","끼리!"],"pitch":0.7,"snack":{"name":"과자","icon":"🍪"},"neck":0,"arm":0,"turn":0,"day":"","puff":true,"model":"af99870f"},{"id":"jjakjjak","name":"짝짝뱀","rank":"일반","mix":"뱀 + 양말","say":"내 한 짝 못 봤어? 짝짝!","chant":["짝!","짝!","뱀!"],"pitch":1,"snack":{"name":"털실","icon":"🧶"},"neck":0.6,"arm":0,"turn":0,"day":"","puff":true,"model":"19d9dde5"},{"id":"kkureuak","name":"꾸르악","rank":"일반","mix":"악어 + 변기","say":"뚜껑은 꼭 닫고 가라고, 꾸르르!","chant":["꾸!","르!","악!"],"pitch":0.55,"snack":{"name":"두루마리 휴지","icon":"🧻"},"neck":0,"arm":0,"turn":0,"day":"","puff":true,"model":"994c65b5"},{"id":"penjanggo","name":"펭장고","rank":"일반","mix":"펭귄 + 냉장고","say":"배 문을 열면 얼음이 와르르!","chant":["펭!","장!","고!"],"pitch":0.6,"snack":{"name":"얼음","icon":"ice"},"neck":0.63,"arm":0.25,"turn":0,"day":"","puff":false},{"id":"seonpung","name":"선풍수리","rank":"희귀","mix":"독수리 + 선풍기","say":"약풍? 그런 건 모른다.","chant":["선!","풍!","수리!"],"pitch":0.85,"snack":{"name":"옥수수","icon":"🌽"},"neck":0.68,"arm":0.3,"turn":0,"day":"","puff":true,"model":"82c34b8e"},{"id":"tosnyang","name":"토스냥","rank":"일반","mix":"고양이 + 토스터","say":"흥, 빵 다 구워지면 부르든가.","chant":["토!","스!","냥!"],"pitch":1.15,"snack":{"name":"버터","icon":"🧈"},"neck":0,"arm":0,"turn":0,"day":"","puff":true,"model":"b2de485e"}]; // 친구 목록 (friends/<이름>/info.json 에서 빌드 때 채움)
 const STK = [{ ic: '⭐', n: '별' }, { ic: '🌙', n: '달' }, { ic: '🍃', n: '나뭇잎' }];
 const LV = { // 자동 보정: x 좌우, p 거리 / ring 원 크기 / alert 다가가는 속도 허용
   easy: { ax: 0.6, ap: 0.6, ring: 0.42, period: 2.6, alert: 1.5, orb: 0.85 },
@@ -4090,12 +4090,12 @@ const AR = (() => {
 
   // ---- 공통 움직임: 꼭짓점을 높이에 따라 움직여 뼈대 없는 모델도 살아 있게 한다 (키 1, 발 0, 앞 +Z) ----
   const GLSL = `
-uniform float uHead,uNod,uBreath,uWalk,uPhase,uSway,uBend,uFlap,uOpen,uNeck,uArm; uniform vec4 uHinge;
+uniform float uHead,uNod,uBreath,uWalk,uPhase,uSway,uBend,uFlap,uOpen,uNeck,uArm,uFoot; uniform vec4 uHinge;
 mat2 frR(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float frK(float y){return uNeck>0.?smoothstep(uNeck-.07,uNeck+.05,y):0.;}
 vec3 frDef(vec3 p){
   if(uHinge.w>.5){p.xz-=uHinge.xz;p.xz=frR(-uOpen)*p.xz;p.xz+=uHinge.xz;}
-  float h=clamp(p.y,0.,1.),k=frK(p.y),s=clamp(p.x*14.,-1.,1.),foot=1.-smoothstep(.03,.2,h);
+  float h=clamp(p.y,0.,1.),k=frK(p.y),s=clamp(p.x*14.,-1.,1.),foot=uFoot*(1.-smoothstep(.03,.2,h));
   p.xz*=1.+uBreath*sin(3.1416*h);
   p.y+=foot*uWalk*max(0.,s*sin(uPhase))*.1; p.z+=foot*uWalk*s*cos(uPhase)*.07;
   if(uArm>0.&&uHinge.w<.5){float a=smoothstep(uArm,uArm+.16,abs(p.x))*(1.-k);p.y+=a*uFlap*.16;p.x+=sign(p.x)*a*uFlap*.05;}
@@ -4106,7 +4106,7 @@ vec3 frDef(vec3 p){
   function live(mat, o) {
     const m = mat.clone(); m.clippingPlanes = [clip]; m.clipShadows = true;
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U, { uNeck: { value: o.neck }, uArm: { value: o.arm }, uHinge: { value: o.hinge || new THREE.Vector4() } });
+      Object.assign(sh.uniforms, U, { uNeck: { value: o.neck }, uArm: { value: o.arm }, uFoot: { value: o.foot }, uHinge: { value: o.hinge || new THREE.Vector4() } });
       sh.vertexShader = GLSL + sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal.xz=frR(-uHead*frK(position.y))*objectNormal.xz;').replace('#include <begin_vertex>', 'vec3 transformed=frDef(position);');
       sh.fragmentShader = 'uniform float uGlow;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.96,.78),uGlow);');
     }; return m;
@@ -4122,9 +4122,9 @@ vec3 frDef(vec3 p){
     const L = []; src.traverse((n) => { if (n.isMesh) { const ge = n.geometry.clone().applyMatrix4(n.matrixWorld).applyMatrix4(turn); ge.morphAttributes = {}; L.push([ge, n]); } });
     const b = new THREE.Box3(); L.forEach(([ge]) => { ge.computeBoundingBox(); b.union(ge.boundingBox); }); const k = 1 / (b.max.y - b.min.y), c = b.getCenter(new V());
     L.forEach(([ge, n]) => {
-      ge.translate(-c.x, -b.min.y, -c.z); ge.scale(k, k, k); if (!ge.attributes.normal) ge.computeVertexNormals(); const hg = n.userData.hinge, o = { neck: info.neck === undefined ? 0.62 : info.neck, arm: info.arm || 0, hinge: hg && new THREE.Vector4((hg[0] - c.x) * k, 0, (hg[1] - c.z) * k, 1) };
+      ge.translate(-c.x, -b.min.y, -c.z); ge.scale(k, k, k); if (!ge.attributes.normal) ge.computeVertexNormals(); const hg = n.userData.hinge, o = { neck: info.neck === undefined ? 0.62 : info.neck, arm: info.arm || 0, foot: info.puff ? 0 : 1, hinge: hg && new THREE.Vector4((hg[0] - c.x) * k, 0, (hg[1] - c.z) * k, 1) };
       const m = new THREE.Mesh(ge, Array.isArray(n.material) ? n.material.map((x) => live(x, o)) : live(n.material, o)); m.castShadow = true; m.frustumCulled = false; g.add(m);
-    }); return g;
+    }); g.puff = !!info.puff; return g;
   }
 
   // ---- 임시 모형: 펭장고 (진짜 모델이 오면 자동으로 바뀐다) ----
@@ -4193,13 +4193,15 @@ vec3 frDef(vec3 p){
   function view(w, h, cw, ch) { vw = w; vh = h; if (!ok) return; ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(w, h, false); cam3.aspect = w / h; if (cw) { const f = Math.max(cw, ch) / 2 / Math.tan(FOV_LONG / 2 * rad) * Math.max(w / cw, h / ch); cam3.fov = 2 * Math.atan(h / 2 / f) / rad; } else cam3.fov = w < h ? 50 : 40; cam3.updateProjectionMatrix(); }
   const tmp = new V(); const proj = (x, y, z) => { tmp.set(x, y, z).project(cam3); return { x: (tmp.x + 1) / 2 * vw, y: (1 - tmp.y) / 2 * vh, front: tmp.z < 1 }; };
 
+  // 그림 모형은 옆·뒤가 약해서 보는 쪽에서 조금만 돌고, 걸을 때는 몸 전체가 뒤뚱거린다
+  const face = (a, to) => (cur && cur.puff ? to + 0.32 * Math.sin(a - to) : a), waddle = (s) => { spin.rotation.z = cur && cur.puff ? (s.walk || 0) * Math.sin(s.phase || 0) * 0.07 : 0; };
   // ---- 한 장면 그리기. s: {hide, scale, hop, sq, yaw, ox, oz, look, nod, walk, phase, sway, bend, flap, open, glow, grass, shake, t} ----
   function motion(s) { const br = REDUCE ? 0 : Math.sin(s.t * 2.4); U.uHead.value = s.look || 0; U.uNod.value = s.nod || 0; U.uBreath.value = br * 0.014; U.uWalk.value = s.walk || 0; U.uPhase.value = s.phase || 0; U.uSway.value = (s.sway || 0) + br * 0.004; U.uBend.value = s.bend || 0; U.uFlap.value = s.flap || 0; U.uOpen.value = s.open || 0; U.uGlow.value = s.glow || 0; if (cur && cur.mixer) { cur.mixer.setTime(s.t); } }
   function draw(s, practice) {
     if (!ok) return; motion(s); const real = sen.on && !practice && performance.now() - sen.t < 700; cam3.quaternion.copy(real ? sen.q : A.q); cam3.position.set(0, 0, 0); cam3.updateMatrixWorld();
     root.visible = A.set && s.show; room.visible = practice; A.dist = A.pos.length(); const near = clamp(A.dist / 0.85, 0.35, 1), S = SIZE * near;
     root.position.copy(A.pos); root.scale.setScalar(S); root.rotation.set(0, 0, 0); const sc = Math.max(0.001, s.scale), sq = Math.sin(s.sq * 6.28) * 0.12 * s.sq, hp = Math.abs(Math.sin(s.hop * 6.28)) * 0.24 * s.hop;
-    spin.position.set(s.ox, hp - s.hide * 0.66 + (1 - sc) * 0.45, s.oz); spin.rotation.y = s.yaw; spin.scale.set((1 + sq) * sc, (1 - sq) * sc, (1 + sq) * sc); clip.constant = -(A.pos.y) + 0.002; spin.visible = s.scale > 0.01;
+    spin.position.set(s.ox, hp - s.hide * 0.66 + (1 - sc) * 0.45, s.oz); spin.rotation.y = face(s.yaw, Math.atan2(-A.pos.x, -A.pos.z)); waddle(s); spin.scale.set((1 + sq) * sc, (1 - sq) * sc, (1 + sq) * sc); clip.constant = -(A.pos.y) + 0.002; spin.visible = s.scale > 0.01;
     blob.position.set(s.ox, 0.004, s.oz); blob.scale.setScalar((0.95 - hp) * Math.max(0.01, sc) * (1 - clamp(s.hide, 0, 0.9))); floorSh.position.y = 0.001; grass(s); light();
     if (practice) { room.position.copy(A.pos); } ren.render(scene, cam3);
     const c = Math.cos(0), px = A.pos.x + s.ox * S * c, pz = A.pos.z + s.oz * S, y = A.pos.y, foot = proj(px, y, pz), mid = proj(px, y + S * 0.5, pz), hd = proj(px + Math.sin(s.yaw) * S * 0.2, y + S * 0.72, pz + Math.cos(s.yaw) * S * 0.2); const dd = Math.hypot(px, y, pz), fpx = vh / 2 / Math.tan(cam3.fov / 2 * rad);
@@ -4223,9 +4225,9 @@ vec3 frDef(vec3 p){
   function mount(el) { if (!ok) return; box = el; if (el) { el.prepend(gl); gl.className = 'inbox'; } else { document.getElementById('cam').after(gl); gl.className = ''; } }
   function show(s, ang) {
     if (!ok || !box) return; const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; if (vw !== w || vh !== h || cam3.fov !== 26) { vw = w; vh = h; ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(w, h, false); cam3.aspect = w / h; cam3.fov = 26; cam3.updateProjectionMatrix(); }
-    motion(s); A.pos.set(0, -0.53, -2.85); room.visible = false; root.visible = true; grassG.visible = false; root.position.copy(A.pos); root.scale.setScalar(1); clip.constant = 9; const sq = Math.sin(s.sq * 6.28) * 0.1 * s.sq, hp = Math.abs(Math.sin(s.hop * 6.28)) * 0.12 * s.hop; spin.visible = true; spin.position.set(0, hp, 0); spin.rotation.y = ang; spin.scale.set(1 + sq, 1 - sq, 1 + sq); blob.position.set(0, 0.004, 0); blob.scale.setScalar(1.05); const L = A.light; A.light = 1; light(); A.light = L; cam3.position.set(0, 0, 0); cam3.quaternion.setFromEuler(new THREE.Euler(-0.03, 0, 0)); ren.render(scene, cam3);
+    motion(s); A.pos.set(0, -0.53, -2.85); room.visible = false; root.visible = true; grassG.visible = false; root.position.copy(A.pos); root.scale.setScalar(1); clip.constant = 9; const sq = Math.sin(s.sq * 6.28) * 0.1 * s.sq, hp = Math.abs(Math.sin(s.hop * 6.28)) * 0.12 * s.hop; spin.visible = true; spin.position.set(0, hp, 0); spin.rotation.y = face(ang, 0); waddle(s); spin.scale.set(1 + sq, 1 - sq, 1 + sq); blob.position.set(0, 0.004, 0); blob.scale.setScalar(1.05); const L = A.light; A.light = 1; light(); A.light = L; cam3.position.set(0, 0, 0); cam3.quaternion.setFromEuler(new THREE.Euler(-0.03, 0, 0)); ren.render(scene, cam3);
   }
-  function snap(s, n) { if (!ok) return ''; const k = box; box = { clientWidth: n, clientHeight: n }; vw = 0; show(s, 0.4); const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(gl, 0, 0, n, n); box = k; vw = 0; return c.toDataURL('image/webp', 0.85); }
+  function snap(s, n) { if (!ok) return ''; const k = box, keep = A.pos.clone(), old = [vw, vh, cam3.fov, cam3.aspect]; box = { clientWidth: n, clientHeight: n }; vw = 0; show(s, 0.4); const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(gl, 0, 0, n, n); box = k; A.pos.copy(keep); if (k) vw = 0; else if (old[0]) { [vw, vh, cam3.fov, cam3.aspect] = old; ren.setSize(vw, vh, false); cam3.updateProjectionMatrix(); } return c.toDataURL('image/webp', 0.85); }
   return { ok, snap, load, put, seen, sim, draw, show, mount, view, reset, follow, askSensor, A, sen, pose, cur: () => cur };
 })();
 
@@ -4267,7 +4269,7 @@ const thumbs = {}; const THK = 'retro_home-explorer_th_';
 const thumb = (id) => { if (thumbs[id]) return thumbs[id]; try { return (thumbs[id] = localStorage.getItem(THK + id) || ''); } catch (e) { return ''; } };
 const orbPic = new Image();
 async function bring(info) {
-  const m = await AR.load(info); AR.put(m); Object.assign(D, { t: 0, look: 0, nod: 0, sway: 0, bend: 0, flap: 0, open: 0, glow: 0, sq: 0, hop: 0, spin: 0, walk: 0 });
+  const m = await AR.load(info); if (F && F !== info) return; /* 늦게 도착한 예전 친구는 무시 */ AR.put(m); Object.assign(D, { t: 0, look: 0, nod: 0, sway: 0, bend: 0, flap: 0, open: 0, glow: 0, sq: 0, hop: 0, spin: 0, walk: 0 });
   if (!thumb(info.id) || !thumbs[info.id + '!']) { const u = AR.snap(D, 180); thumbs[info.id] = u; thumbs[info.id + '!'] = 1; try { localStorage.setItem(THK + info.id, u); } catch (e) { /* 저장 공간이 없으면 이번에만 */ } }
   orbPic.src = thumb(info.id);
 }
