@@ -1,0 +1,36 @@
+{
+  "name": "우리집 동물 탐험대",
+  "short_name": "동물 탐험대",
+  "description": "집 안에 숨은 친구를 찾아 도감에 모으는 탐험 놀이",
+  "lang": "ko",
+  "id": "./home-explorer-test.html",
+  "start_url": "./home-explorer-test.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b2a27",
+  "theme_color": "#0b2a27",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
